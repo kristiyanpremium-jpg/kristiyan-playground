@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="color-scheme" content="dark" />
   <title>Calculatrice Scientifique</title>
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E293B'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%2394A3B8'/%3E%3Crect x='14' y='30' width='9' height='9' rx='2' fill='%23E2E8F0'/%3E%3Crect x='27' y='30' width='9' height='9' rx='2' fill='%23E2E8F0'/%3E%3Crect x='40' y='30' width='10' height='9' rx='2' fill='%233B82F6'/%3E%3Crect x='14' y='43' width='9' height='9' rx='2' fill='%23E2E8F0'/%3E%3Crect x='27' y='43' width='9' height='9' rx='2' fill='%23E2E8F0'/%3E%3Crect x='40' y='43' width='10' height='9' rx='2' fill='%233B82F6'/%3E%3C/svg%3E" />
 
@@ -1252,6 +1255,12 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         </button>
 
+        <button id="headerProxyBtn" onclick="openProxyModal()" title="Proxy intégré — débloquer un site (Alt+P)" class="h-9 px-2.5 rounded-xl btn-glass flex items-center gap-1.5 text-sapphire-ice hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6.5V12c0 4.6-3.2 7.8-7 9-3.8-1.2-7-4.4-7-9V6.5L12 3z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+          <span class="hidden xl:inline font-mono text-[11px]">Proxy</span>
+          <span id="proxyStatusDot" class="w-1.5 h-1.5 rounded-full bg-steel/50"></span>
+        </button>
+
         <button onclick="openOwnerVault()" title="Developer Studio (Ctrl+Shift+K)" class="hidden sm:flex relative w-9 h-9 rounded-xl btn-glass items-center justify-center text-steel hover:text-sapphire-ice">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6.5V12c0 4.6-3.2 7.8-7 9-3.8-1.2-7-4.4-7-9V6.5L12 3z"/><path d="M9.5 12a2.5 2.5 0 0 1 5 0v2h-5v-2z"/></svg>
           <span id="vaultUnlockedDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
@@ -1695,11 +1704,16 @@
           </button>
           <select id="browserEngineSelect" onchange="browserEngine=this.value; localStorage.setItem('kp_browser_engine', this.value)" class="h-8 px-2.5 rounded-lg bg-obsidian/80 border border-white/10 font-mono text-[11px] text-sapphire-ice focus:outline-none shrink-0">
             <option value="wiki">Wikipédia Live</option>
+            <option value="proxy">Proxy (débloqué)</option>
             <option value="ddg">DuckDuckGo</option>
             <option value="brave">Brave Search</option>
             <option value="scholar">Google Scholar</option>
             <option value="qwant">Qwant</option>
           </select>
+          <button id="browserProxyToggle" onclick="toggleProxyMode()" title="Router les URL via le proxy" class="h-8 px-2.5 rounded-lg btn-glass font-mono text-[11px] text-steel hover:text-white flex items-center gap-1.5 shrink-0">
+            <span id="browserProxyDot" class="w-1.5 h-1.5 rounded-full bg-steel/50"></span>
+            <span>Proxy</span>
+          </button>
           <form onsubmit="handleBrowserSubmit(event)" class="flex-1 min-w-[200px] flex items-center bg-obsidian/70 border border-white/12 focus-within:border-sapphire-ice/50 rounded-xl px-3 py-1.5 gap-2">
             <svg class="w-3.5 h-3.5 text-sapphire-ice shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <input id="browserOmnibar" type="text" placeholder="Rechercher en privé ou entrer une URL (https://...)..." class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-steel/60 focus:outline-none font-mono" autocomplete="off" />
@@ -2370,6 +2384,68 @@
     </div>
   </div>
 
+  <!-- ==================== PROXY INTÉGRÉ (ULTRAVIOLET) ==================== -->
+  <div id="proxyModal" class="fixed inset-0 z-[74] hidden bg-obsidian/92 backdrop-blur-2xl overflow-y-auto p-3 sm:p-6" onclick="if(event.target===this) closeProxyModal()">
+    <div class="max-w-2xl mx-auto glass-card rounded-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/[0.08]">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-sapphire-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6.5V12c0 4.6-3.2 7.8-7 9-3.8-1.2-7-4.4-7-9V6.5L12 3z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+          <div>
+            <div class="font-display font-bold text-sm text-white">Proxy intégré</div>
+            <div class="font-mono text-[10px] text-steel">Ultraviolet + Bare • le site reste dans l’onglet</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="proxyModalStatus" class="font-mono text-[10px] px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-steel">Test…</span>
+          <button onclick="closeProxyModal()" class="w-8 h-8 rounded-lg btn-glass text-steel hover:text-white">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <form onsubmit="submitProxyModal(event)" class="flex items-center gap-2 bg-obsidian/70 border border-white/12 focus-within:border-sapphire-ice/50 rounded-xl px-3 py-2">
+          <svg class="w-4 h-4 text-sapphire-ice shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+          <input id="proxyModalInput" type="text" placeholder="https://exemple.com — ou youtube.com/watch?v=…" class="w-full bg-transparent text-sm text-white placeholder-steel/60 focus:outline-none font-mono" autocomplete="off" spellcheck="false" />
+          <button type="submit" class="btn-primary px-3.5 py-1.5 rounded-lg text-white text-xs font-semibold shrink-0">Ouvrir</button>
+        </form>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block">
+            <span class="font-mono text-[10px] text-steel uppercase">Ouverture</span>
+            <select id="proxyModalMode" onchange="proxyTabMode=this.value; localStorage.setItem('kp_proxy_tab_mode', this.value)" class="mt-1 w-full px-3 py-2 rounded-lg bg-obsidian/80 border border-white/10 font-mono text-[11px] text-sapphire-ice focus:outline-none">
+              <option value="inline">Dans le navigateur intégré</option>
+              <option value="tab">Nouvel onglet (proxy)</option>
+              <option value="cloak">Nouvel onglet + camouflage</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="font-mono text-[10px] text-steel uppercase">Camouflage de l’onglet</span>
+            <select id="proxyModalCloak" onchange="cloakPreset=this.value; localStorage.setItem('kp_post_cloak',this.value); localStorage.setItem('kp_cloak_preset',this.value); applyPostUnlockTabIdentity()" class="mt-1 w-full px-3 py-2 rounded-lg bg-obsidian/80 border border-white/10 font-mono text-[11px] text-sapphire-ice focus:outline-none"></select>
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] text-steel uppercase">Serveur proxy distant (Pages GitHub)</div>
+          <div class="flex items-center gap-2">
+            <input id="proxyOriginInput" type="text" placeholder="https://mon-proxy.onrender.com" class="flex-1 bg-obsidian/70 border border-white/12 focus:border-sapphire-ice/50 rounded-xl px-3 py-2 font-mono text-[11px] text-white placeholder-steel/50 focus:outline-none" autocomplete="off" spellcheck="false" />
+            <button onclick="saveProxyOrigin(document.getElementById('proxyOriginInput').value)" class="px-3 py-2 rounded-xl btn-glass font-mono text-[11px] text-sapphire-ice shrink-0">Enregistrer</button>
+          </div>
+          <p class="text-[10px] text-steel leading-relaxed">Laisser vide = même origine (serveur local). Sur github.io, colle l’URL du serveur hébergé — le proxy y tourne, la page reste statique.</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] text-steel uppercase">Raccourcis débloqués</div>
+          <div id="proxyPresetGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.08]">
+          <button onclick="openProxyCloakedFromModal()" class="px-3 py-2 rounded-xl btn-glass font-mono text-[11px] text-emerald-300">Onglet camouflage (about:blank) ↗</button>
+          <button onclick="testProxyServer(true)" class="px-3 py-2 rounded-xl btn-glass font-mono text-[11px] text-steel hover:text-white">Retester le serveur</button>
+          <span class="text-[11px] text-steel">Le proxy a besoin du serveur Node (<code class="font-mono">server/index.js</code>).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-5 z-[140] flex flex-col gap-2 pointer-events-none"></div>
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -2818,6 +2894,26 @@
         title: 'Notes de cours',
         label: 'Notes de cours',
         icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Cpath d='M20 20h24M20 30h24M20 40h16' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+      },
+      drive: {
+        title: 'Mon Drive — Google Drive',
+        label: 'Google Drive',
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M24 14h16l14 24H38z' fill='%23FBBC04'/%3E%3Cpath d='M24 14 10 38l8 14 14-24z' fill='%231BA362'/%3E%3Cpath d='M18 52h28l8-14H26z' fill='%234285F4'/%3E%3C/svg%3E"
+      },
+      docs: {
+        title: 'Document sans titre — Google Docs',
+        label: 'Google Docs',
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A8A'/%3E%3Cpath d='M22 12h14l8 8v32H22z' fill='%234285F4'/%3E%3Cpath d='M36 12v9h9' fill='%23A7C7FF'/%3E%3Cpath d='M28 30h16M28 38h16M28 46h11' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+      },
+      khan: {
+        title: 'Khan Academy — Cours',
+        label: 'Khan Academy',
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F3D2E'/%3E%3Cpath d='M16 22h32v6H16zM16 36h22v6H16z' fill='%2334D399'/%3E%3Ccircle cx='46' cy='39' r='5' fill='%2334D399'/%3E%3C/svg%3E"
+      },
+      github: {
+        title: 'GitHub — Repository',
+        label: 'GitHub',
+        icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1120'/%3E%3Cpath d='M32 12a20 20 0 0 0-6.3 39c1 .2 1.4-.4 1.4-1v-3.6c-5.6 1.2-6.8-2.4-6.8-2.4-.9-2.3-2.2-2.9-2.2-2.9-1.8-1.2.1-1.2.1-1.2 2 .1 3 2 3 2 1.8 3 4.7 2.2 5.8 1.7.2-1.3.7-2.2 1.3-2.7-4.5-.5-9.2-2.2-9.2-9.9 0-2.2.8-4 2-5.4-.2-.5-.9-2.6.2-5.3 0 0 1.7-.5 5.5 2a19 19 0 0 1 10 0c3.8-2.5 5.5-2 5.5-2 1.1 2.7.4 4.8.2 5.3 1.3 1.4 2 3.2 2 5.4 0 7.7-4.7 9.4-9.2 9.9.8.7 1.4 2 1.4 4v5.9c0 .6.4 1.2 1.4 1A20 20 0 0 0 32 12z' fill='%23E2E8F0'/%3E%3C/svg%3E"
       },
       default: {
         title: 'Kristiyan Playground',
@@ -7606,6 +7702,10 @@
       const t = getActiveTab();
       const sel = document.getElementById('browserEngineSelect');
       if (sel) sel.value = browserEngine;
+      if (browserEngine === 'proxy' || proxyEnabled) {
+        openProxy(`https://duckduckgo.com/?q=${encodeURIComponent(q)}`, { mode: proxyTabMode, title: q });
+        return;
+      }
       if (browserEngine !== 'wiki') {
         const urls = {
           ddg: `https://duckduckgo.com/?q=${encodeURIComponent(q)}`,
@@ -7633,13 +7733,17 @@
     }
 
     function openBrowserUrl(url, title, forceExternal = false) {
+      if (proxyEnabled || browserEngine === 'proxy') {
+        openProxy(url, { mode: proxyTabMode, title: title || url });
+        return;
+      }
       if (forceExternal || isBlockedIframeHost(url)) {
         window.open(url, '_blank', 'noopener');
-        showToast(`${title || 'Site'} ouvert dans un nouvel onglet (protection X-Frame-Options).`, 'info');
+        showToast(`${title || 'Site'} ouvert dans un nouvel onglet (protection X-Frame-Options). Active le Proxy pour le garder ici.`, 'info');
         return;
       }
       const t = getActiveTab();
-      t.mode = 'iframe'; t.url = url; t.title = title;
+      t.mode = 'iframe'; t.url = url; t.title = title; t.isProxy = false; t.original = url;
       renderBrowser();
     }
 
@@ -7661,12 +7765,318 @@
 
     function openCurrentInAboutBlank() {
       const t = getActiveTab();
-      const target = (t.url && !isBlockedIframeHost(t.url)) ? t.url : 'https://fr.m.wikipedia.org';
+      const base = (t.original || t.url) && !isBlockedIframeHost(t.original || t.url) ? (t.original || t.url) : 'https://fr.m.wikipedia.org';
+      const target = (proxyEnabled && proxyServerUp) ? proxyUrlFor(base) : base;
       const win = window.open('about:blank', '_blank');
       if (win) {
-        win.document.write(`<!DOCTYPE html><html translate="no"><head><title>Calculatrice Scientifique</title><style>body,html{margin:0;height:100%;overflow:hidden;background:#030408;}iframe{border:0;width:100%;height:100%;}</style></head><body><iframe src="${target}"></iframe></body></html>`);
+        const preset = CLOAK_PRESETS[cloakPreset === 'default' ? 'classroom' : cloakPreset] || CLOAK_PRESETS.classroom;
+        win.document.write(`<!DOCTYPE html><html lang="fr" translate="no"><head><meta charset="UTF-8" /><title>${escapeHTML(preset.title)}</title><link rel="icon" type="image/svg+xml" href="${preset.icon}" /><style>html,body{margin:0;height:100%;overflow:hidden;background:#030408;}iframe{border:0;width:100%;height:100%;}</style></head><body><iframe src="${escapeHTML(target)}" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write"></iframe></body></html>`);
         win.document.close();
       } else showToast('Popup bloqué par le navigateur', 'error');
+    }
+
+    /* =========================================================================
+       J2. PROXY INTÉGRÉ (ULTRAVIOLET + BARE) — DÉBLOCAGE & CAMOUFLAGE
+       Le transport et le réécrivain vivent dans server/ (bare /fq/, uv /a/).
+       Le client enregistre le service worker Ultraviolet puis encode l'URL en
+       XOR sous le préfixe /a/. Sans serveur, l'interface le dit et retombe sur
+       l'iframe directe.
+    ========================================================================= */
+    const PROXY_CFG = {
+      prefix: '/a/',
+      bare: '/fq/',
+      assets: '/assets/ultra/',
+      probe: '/assets/ultra/config.js'
+    };
+    const PROXY_PRESETS = [
+      { name: 'YouTube', tag: 'VIDÉO', url: 'https://www.youtube.com' },
+      { name: 'Discord', tag: 'CHAT', url: 'https://discord.com/app' },
+      { name: 'Roblox', tag: 'JEU', url: 'https://www.roblox.com' },
+      { name: 'TikTok', tag: 'VIDÉO', url: 'https://www.tiktok.com' },
+      { name: 'Google', tag: 'WEB', url: 'https://www.google.com' },
+      { name: 'Twitch', tag: 'LIVE', url: 'https://www.twitch.tv' },
+      { name: 'Reddit', tag: 'FORUM', url: 'https://www.reddit.com' },
+      { name: 'Kahoot', tag: 'COURS', url: 'https://kahoot.it' }
+    ];
+
+    let proxyServerUp = null;
+    let proxyEnabled = localStorage.getItem('kp_proxy_enabled') === '1';
+    let proxyTabMode = localStorage.getItem('kp_proxy_tab_mode') || 'inline';
+    let proxyOrigin = localStorage.getItem('kp_proxy_origin') || '';
+    let uvReadyPromise = null;
+    let uvCodecPromise = null;
+
+    function isStaticHost() {
+      return /\.github\.io$/i.test(window.location.hostname) || window.location.protocol === 'file:';
+    }
+
+    function proxyOriginBase() {
+      const configured = String(proxyOrigin || '').trim().replace(/\/+$/, '');
+      return /^https?:\/\//i.test(configured) ? configured : window.location.origin;
+    }
+
+    function proxyIsRemote() {
+      return proxyOriginBase() !== window.location.origin;
+    }
+
+    function saveProxyOrigin(value) {
+      const clean = String(value || '').trim().replace(/\/+$/, '');
+      proxyOrigin = /^https?:\/\//i.test(clean) ? clean : '';
+      localStorage.setItem('kp_proxy_origin', proxyOrigin);
+      proxyServerUp = null;
+      uvReadyPromise = null;
+      paintProxyStatus();
+      testProxyServer(true);
+    }
+
+    function proxySupported() {
+      return typeof navigator !== 'undefined' && 'serviceWorker' in navigator && Boolean(window.isSecureContext);
+    }
+
+    function normalizeProxyTarget(raw) {
+      const v = String(raw || '').trim();
+      if (!v) return '';
+      if (/^(javascript|data|blob|about|file):/i.test(v)) return '';
+      if (/^https?:\/\//i.test(v)) return v;
+      return `https://${v.replace(/^\/+/, '')}`;
+    }
+
+    function loadScriptOnce(src) {
+      const absolute = new URL(src, window.location.href).href;
+      const existing = Array.from(document.scripts).find(s => s.src === absolute);
+      if (existing) return existing.dataset.loaded === '1' ? Promise.resolve() : new Promise((resolve, reject) => {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error(`Échec de chargement : ${src}`)), { once: true });
+      });
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.async = false;
+        el.dataset.uvAsset = '1';
+        el.addEventListener('load', () => { el.dataset.loaded = '1'; resolve(); }, { once: true });
+        el.addEventListener('error', () => reject(new Error(`Échec de chargement : ${src}`)), { once: true });
+        document.head.appendChild(el);
+      });
+    }
+
+    async function ensureUVCodec() {
+      if (uvCodecPromise) return uvCodecPromise;
+      uvCodecPromise = (async () => {
+        const base = proxyOriginBase();
+        const assetBase = base === window.location.origin ? PROXY_CFG.assets : `${base}${PROXY_CFG.assets}`;
+        await loadScriptOnce(`${assetBase}bundle.js`);
+        await loadScriptOnce(`${assetBase}config.js`);
+        if (!self.Ultraviolet?.codec?.xor?.encode) throw new Error('Bundle Ultraviolet incomplet.');
+      })().catch(err => { uvCodecPromise = null; throw err; });
+      return uvCodecPromise;
+    }
+
+    async function ensureUV() {
+      if (uvReadyPromise) return uvReadyPromise;
+      uvReadyPromise = (async () => {
+        await ensureUVCodec();
+        if (proxyIsRemote()) return null; // remote origin runs its own worker
+        if (!proxySupported()) throw new Error('Service Worker indisponible : ouvre le site en HTTPS ou sur localhost.');
+        const reg = await navigator.serviceWorker.register(`${PROXY_CFG.assets}sw.js`, { scope: PROXY_CFG.prefix });
+        // The worker scopes /a/, not this document, so navigator.serviceWorker.ready
+        // never resolves here. Wait for the registration to reach "activated" directly.
+        if (!reg.active) {
+          const pending = reg.installing || reg.waiting;
+          if (pending) {
+            await new Promise((resolve, reject) => {
+              const done = () => {
+                if (pending.state === 'activated') resolve();
+                else if (pending.state === 'redundant') reject(new Error('Service worker proxy rejeté par le navigateur.'));
+              };
+              pending.addEventListener('statechange', done);
+              done();
+            });
+          }
+        }
+        return reg;
+      })().catch(err => { uvReadyPromise = null; throw err; });
+      return uvReadyPromise;
+    }
+
+    function uvEncode(target) {
+      const abs = normalizeProxyTarget(target);
+      if (!abs) throw new Error('URL invalide.');
+      if (!self.Ultraviolet?.codec?.xor?.encode) throw new Error('Ultraviolet non chargé.');
+      return self.Ultraviolet.codec.xor.encode(abs);
+    }
+
+    function proxyUrlFor(target) {
+      return `${proxyOriginBase()}${PROXY_CFG.prefix}${uvEncode(target)}`;
+    }
+
+    async function testProxyServer(verbose = false) {
+      const base = proxyOriginBase();
+      if (!proxyIsRemote() && !proxySupported()) {
+        proxyServerUp = false;
+        paintProxyStatus('Service Worker requis (HTTPS ou localhost)');
+        if (verbose) showToast('Le proxy exige HTTPS ou localhost : les service workers sont bloqués ici.', 'error');
+        return false;
+      }
+      try {
+        const res = await fetch(`${base}${PROXY_CFG.probe}`, { method: 'GET', cache: 'no-store' });
+        proxyServerUp = res.ok;
+      } catch {
+        proxyServerUp = false;
+      }
+      paintProxyStatus(proxyServerUp ? `Serveur prêt${proxyIsRemote() ? ' (distant)' : ''}` : 'Serveur absent');
+      if (verbose) {
+        showToast(
+          proxyServerUp
+            ? `Serveur proxy joignable${proxyIsRemote() ? ` — ${base}` : ''} — déblocage actif.`
+            : (isStaticHost() && !proxyIsRemote()
+              ? 'Pages GitHub est statique : renseigne l’URL du serveur proxy (server/ hébergé sur Render/Koyeb).'
+              : 'Serveur proxy absent. Lance `npm start` dans server/.'),
+          proxyServerUp ? 'pro' : 'error'
+        );
+      }
+      return proxyServerUp;
+    }
+
+    function paintProxyStatus(label) {
+      const colors = {
+        ready: ['#34D399', 'text-emerald-300', 'bg-emerald-500/10 border-emerald-400/25'],
+        down: ['#F43F5E', 'text-rose-300', 'bg-rose-500/10 border-rose-400/25'],
+        unknown: ['#94A3B8', 'text-steel', 'bg-white/[0.05] border-white/10']
+      };
+      const state = proxyServerUp === true ? 'ready' : proxyServerUp === false ? 'down' : 'unknown';
+      const [hex, text, chip] = colors[state];
+      ['proxyStatusDot', 'browserProxyDot'].forEach(id => {
+        const dot = document.getElementById(id);
+        if (dot) {
+          dot.style.background = hex;
+          dot.style.boxShadow = proxyServerUp === true ? `0 0 8px ${hex}` : 'none';
+        }
+      });
+      const modal = document.getElementById('proxyModalStatus');
+      if (modal) {
+        modal.textContent = label || (proxyServerUp === true ? 'Serveur prêt' : proxyServerUp === false ? 'Serveur absent' : 'Test…');
+        modal.className = `font-mono text-[10px] px-2.5 py-1 rounded-lg border ${chip}`;
+        modal.classList.add(text);
+      }
+      const toggle = document.getElementById('browserProxyToggle');
+      if (toggle) {
+        toggle.classList.toggle('text-sapphire-ice', proxyEnabled);
+        toggle.classList.toggle('border-sapphire-ice/40', proxyEnabled);
+        toggle.classList.toggle('text-steel', !proxyEnabled);
+      }
+    }
+
+    function toggleProxyMode() {
+      proxyEnabled = !proxyEnabled;
+      localStorage.setItem('kp_proxy_enabled', proxyEnabled ? '1' : '0');
+      paintProxyStatus();
+      if (proxyEnabled && proxyServerUp === null) testProxyServer();
+      showToast(
+        proxyEnabled
+          ? (proxyServerUp === false ? 'Proxy activé — mais aucun serveur : lance server/index.js.' : 'Proxy activé : les URL passent par Ultraviolet.')
+          : 'Proxy désactivé : navigation directe.',
+        proxyEnabled && proxyServerUp === false ? 'error' : 'info'
+      );
+    }
+
+    async function openProxy(target, { mode = proxyTabMode, title = '' } = {}) {
+      const abs = normalizeProxyTarget(target);
+      if (!abs) { showToast('URL invalide.', 'error'); return; }
+      if (proxyServerUp === null) await testProxyServer();
+      if (!proxyServerUp) {
+        showToast(
+          isStaticHost() && !proxyIsRemote()
+            ? 'Pages GitHub est statique : colle l’URL de ton serveur proxy (server/ sur Render) dans le champ « Serveur proxy distant ».'
+            : 'Aucun serveur proxy : lance `npm start` dans server/ puis recharge.',
+          'error'
+        );
+        return;
+      }
+      let proxied;
+      try {
+        await ensureUV();
+        proxied = proxyUrlFor(abs);
+      } catch (err) {
+        showToast(err.message || 'Proxy indisponible.', 'error');
+        return;
+      }
+      const host = abs.replace(/^https?:\/\//, '').split('/')[0];
+
+      if (mode === 'cloak') { openProxiedInCloakedTab(proxied, host); return; }
+      if (mode === 'tab') { window.open(proxied, '_blank', 'noopener'); return; }
+
+      const t = getActiveTab();
+      t.mode = 'iframe';
+      t.isProxy = true;
+      t.original = abs;
+      t.url = proxied;
+      t.title = title || host;
+      switchHub('browser');
+      renderBrowser();
+    }
+
+    function openProxiedInCloakedTab(proxied, host) {
+      const preset = CLOAK_PRESETS[cloakPreset === 'default' ? 'classroom' : cloakPreset] || CLOAK_PRESETS.classroom;
+      const win = window.open('about:blank', '_blank');
+      if (!win) { showToast('Popup bloqué : autorise les popups pour ce site.', 'error'); return false; }
+      win.document.open();
+      win.document.write(
+        `<!DOCTYPE html><html lang="fr" translate="no"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><meta name="google" content="notranslate" /><meta name="referrer" content="no-referrer" /><title>${escapeHTML(preset.title)}</title><link rel="icon" type="image/svg+xml" href="${preset.icon}" /><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#030408;}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;}</style></head><body><iframe src="${escapeHTML(proxied)}" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" allowfullscreen></iframe></body></html>`
+      );
+      win.document.close();
+      return true;
+    }
+
+    function openProxyCloakedFromModal() {
+      const input = document.getElementById('proxyModalInput');
+      const target = normalizeProxyTarget(input?.value || getActiveTab().original || getActiveTab().url || '');
+      if (!target) { showToast('Entre une URL d’abord.', 'info'); return; }
+      proxyTabMode = 'cloak';
+      const sel = document.getElementById('proxyModalMode');
+      if (sel) sel.value = 'cloak';
+      openProxy(target, { mode: 'cloak' });
+    }
+
+    function submitProxyModal(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('proxyModalInput');
+      const target = normalizeProxyTarget(input?.value || '');
+      if (!target) { showToast('URL invalide.', 'error'); return; }
+      openProxy(target, { mode: proxyTabMode });
+    }
+
+    function openProxyModal(prefill = '') {
+      const modal = document.getElementById('proxyModal');
+      if (!modal) return;
+      const modeSel = document.getElementById('proxyModalMode');
+      if (modeSel) modeSel.value = proxyTabMode;
+      const cloakSel = document.getElementById('proxyModalCloak');
+      if (cloakSel) {
+        cloakSel.innerHTML = Object.entries(CLOAK_PRESETS)
+          .map(([k, v]) => `<option value="${k}" ${cloakPreset === k ? 'selected' : ''}>${escapeHTML(v.label)}</option>`)
+          .join('');
+      }
+      const grid = document.getElementById('proxyPresetGrid');
+      if (grid && !grid.dataset.built) {
+        grid.innerHTML = PROXY_PRESETS.map(p => `
+          <button onclick="openProxy('${p.url}', { mode: proxyTabMode })" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-sapphire-ice/45 flex flex-col items-start gap-1 text-left transition-all">
+            <span class="font-mono text-[9px] text-sapphire-ice">${p.tag}</span>
+            <span class="font-display font-semibold text-xs text-white truncate max-w-full">${p.name}</span>
+          </button>`).join('');
+        grid.dataset.built = '1';
+      }
+      const input = document.getElementById('proxyModalInput');
+      if (input) input.value = prefill;
+      const originInput = document.getElementById('proxyOriginInput');
+      if (originInput) originInput.value = proxyOrigin || '';
+      modal.classList.remove('hidden');
+      paintProxyStatus();
+      testProxyServer();
+      setTimeout(() => input?.focus(), 60);
+    }
+
+    function closeProxyModal() {
+      document.getElementById('proxyModal')?.classList.add('hidden');
     }
 
     async function runWikiPrivateSearch(query) {
@@ -7759,6 +8169,7 @@
       const tab = getActiveTab();
       const sel = document.getElementById('browserEngineSelect');
       if (sel) sel.value = browserEngine;
+      paintProxyStatus();
       document.getElementById('browserTabsContainer').innerHTML = browserTabs.map(t => `
         <div onclick="activeBrowserTabId=${t.id}; renderBrowser()" class="flex items-center gap-2 px-3 py-1.5 rounded-t-lg text-xs cursor-pointer max-w-[160px] ${t.id===activeBrowserTabId?'bg-white/[0.08] text-white border-t border-x border-white/15':'bg-transparent text-steel hover:text-white'}">
           <span class="truncate">${escapeHTML(t.title)}</span>
@@ -7794,13 +8205,19 @@
             </div>
           </div>`;
       } else if (tab.mode === 'iframe') {
+        const shownUrl = tab.original || tab.url;
         vp.innerHTML = `
           <div class="flex flex-col w-full h-full">
             <div class="px-4 py-1.5 bg-[#070B16] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
-              <span class="text-steel">Affichage bloqué par ce site (<span class="font-mono text-slate-300">X-Frame-Options</span>) ?</span>
-              <a href="${escapeHTML(tab.url)}" target="_blank" rel="noopener" class="font-mono text-[11px] px-2.5 py-1 rounded-lg btn-glass text-sapphire-ice hover:text-white">Ouvrir dans un nouvel onglet ↗</a>
+              ${tab.isProxy
+                ? `<span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-400/25 text-emerald-300">PROXY • ${escapeHTML(shownUrl.replace(/^https?:\/\//, '').split('/')[0])}</span>`
+                : `<span class="text-steel">Affichage bloqué par ce site (<span class="font-mono text-slate-300">X-Frame-Options</span>) ?</span>`}
+              <span class="flex items-center gap-2">
+                ${tab.isProxy ? '' : `<button onclick="openProxy('${escapeHTML(shownUrl)}', { mode: 'inline' })" class="font-mono text-[11px] px-2.5 py-1 rounded-lg btn-glass text-emerald-300 hover:text-white">Débloquer via proxy</button>`}
+                <a href="${escapeHTML(tab.isProxy ? tab.url : shownUrl)}" target="_blank" rel="noopener" class="font-mono text-[11px] px-2.5 py-1 rounded-lg btn-glass text-sapphire-ice hover:text-white">Ouvrir dans un nouvel onglet ↗</a>
+              </span>
             </div>
-            <iframe src="${escapeHTML(tab.url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" class="w-full flex-1 border-0 bg-white"></iframe>
+            <iframe src="${escapeHTML(tab.url)}" ${tab.isProxy ? '' : 'sandbox="allow-scripts allow-same-origin allow-forms allow-popups"'} allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write" class="w-full flex-1 border-0 bg-white"></iframe>
           </div>`;
       }
     }
@@ -8912,6 +9329,20 @@
 
     function openShortcutsModal() { document.getElementById('shortcutsHelpModal').classList.remove('hidden'); }
     function closeShortcutsModal() { document.getElementById('shortcutsHelpModal').classList.add('hidden'); }
+
+    /* Proxy boot: paint the status dot, probe the server once, wire Alt+P. */
+    document.addEventListener('DOMContentLoaded', () => {
+      paintProxyStatus();
+      if (proxyEnabled) testProxyServer();
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === 'p' || event.key === 'P')) {
+          event.preventDefault();
+          openProxyModal();
+        }
+        if (event.key === 'Escape') closeProxyModal();
+      });
+    });
+
     /* =========================================================================
        L. ULTRA-SECURE DEVELOPER STUDIO (10 Go VAULT, DEMO DELETE, CHAT/SUPABASE)
     ========================================================================= */
