@@ -92,7 +92,7 @@ font:12px ui-monospace,monospace;display:grid;place-items:center}</style></head>
   var s = document.getElementById("s");
   function fail(m) { s.textContent = m; }
   if (!("serviceWorker" in navigator)) return fail("Service Worker indisponible (HTTPS requis).");
-  navigator.serviceWorker.register("/assets/ultra/sw.js", { scope: "/a/" }).then(function (reg) {
+  navigator.serviceWorker.register("/assets/ultra/sw.js", { scope: "/a/", updateViaCache: "none" }).then(function (reg) {
     if (navigator.serviceWorker.controller) return location.reload();
     if (reg.active) { return location.reload(); }
     var w = reg.installing || reg.waiting;
