@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#0B1B3A"/>
+      <stop offset="100%" stop-color="#04060D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="24%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <polygon points="492,38 596,98 596,218 492,278 388,218 388,98" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2"/>
+  <polygon points="492,76 562,117 562,199 492,240 422,199 422,117" fill="#38BDF8" fill-opacity="0.1" stroke="#7DD3FC" stroke-opacity="0.6" stroke-width="1.5"/>
+  <path d="M492 112 L536 138 L536 190 L492 216 L448 190 L448 138 Z" fill="#38BDF8" fill-opacity="0.16" stroke="#BAE6FD" stroke-width="1.2"/>
+  <rect x="44" y="102" width="126" height="24" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)"/>
+  <text x="107" y="118" text-anchor="middle" fill="#7DD3FC" font-family="system-ui,-apple-system,sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">COURSE FUTURISTE</text>
+  <text x="44" y="182" fill="#FFFFFF" font-family="system-ui,-apple-system,sans-serif" font-size="40" font-weight="800" letter-spacing="-1">HEX GL</text>
+  <rect x="44" y="202" width="76" height="4" rx="2" fill="#38BDF8"/>
+  <text x="44" y="238" fill="rgba(226,232,240,0.72)" font-family="ui-monospace,monospace" font-size="12" letter-spacing="2">KRISTIYAN ARCADE • 60FPS</text>
+</svg>
