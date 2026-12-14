@@ -1,9 +1,45 @@
-/* Kristiyan Playground — Chromebook HTML5 & WebGL Compatibility Layer */
+/* Kristiyan Playground — Chromebook 60 FPS Turbo & WebGL Compatibility Engine v2 */
 (function () {
   if (window.__kpChromebookCompat) return;
   window.__kpChromebookCompat = true;
 
-  // 1. Suppress false-positive Unity WebGL mobile/Chromebook alert popups
+  var ua = navigator.userAgent || '';
+  var isChromebook = /CrOS/i.test(ua);
+  var isModestHw = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+                   (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  var urlTurbo = /[?&]turbo=1\b/i.test(location.search || '');
+  var urlTurboOff = /[?&]turbo=0\b/i.test(location.search || '');
+  var turboMode = urlTurbo || (!urlTurboOff && (isChromebook || isModestHw));
+
+  // 1. Chromebook Smart DPR Cap (1x DPR in Turbo/Chromebook mode = up to 4x fewer GPU pixels -> 60 FPS!)
+  if (turboMode && window.devicePixelRatio > 1) {
+    try {
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        get: function () { return 1; }
+      });
+    } catch (e) {}
+  }
+
+  // 2. WebGL High-Performance Context Booster (disables expensive MSAA on weak ChromeOS GPUs in Turbo mode)
+  try {
+    var _origGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+        var opts = Object.assign({}, attrs || {});
+        opts.powerPreference = 'high-performance';
+        if (turboMode) {
+          opts.antialias = false;
+          opts.desynchronized = true;
+          if (opts.preserveDrawingBuffer === undefined) opts.preserveDrawingBuffer = false;
+        }
+        return _origGetContext.call(this, type, opts);
+      }
+      return _origGetContext.call(this, type, attrs);
+    };
+  } catch (e) {}
+
+  // 3. Suppress false-positive Unity WebGL mobile/Chromebook alert popups
   var _origAlert = window.alert;
   window.alert = function (msg) {
     var s = String(msg || '');
@@ -14,7 +50,7 @@
     try { return _origAlert.call(window, msg); } catch (e) {}
   };
 
-  // 2. Resilient no-op Ad / Game SDK shims so games never stall when school networks block ad scripts
+  // 4. Resilient no-op Ad / Game SDK shims so games never freeze waiting on blocked ad networks
   if (!window.PokiSDK) {
     window.PokiSDK = {
       init: function () { return Promise.resolve(); },
@@ -46,7 +82,7 @@
     window.adsbygoogle = { loaded: true, push: function () {} };
   }
 
-  // 3. Auto-resume suspended WebAudio AudioContext on first gesture (fixes silent games on ChromeOS)
+  // 5. Auto-resume suspended WebAudio AudioContext on first gesture (fixes silent games on ChromeOS)
   var _audioContexts = [];
   var _AC = window.AudioContext || window.webkitAudioContext;
   if (_AC) {
@@ -77,7 +113,7 @@
     } catch (e) {}
   }
 
-  // 4. Keyboard handling: bridge Shift+X panic to Playground parent + prevent arrow/space page scroll
+  // 6. Keyboard handling: bridge Shift+X panic to Playground parent + prevent arrow/space scroll
   var BLOCK_SCROLL_KEYS = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1, ' ': 1 };
   window.addEventListener('keydown', function (e) {
     unlockAudioAndFocus();
@@ -95,7 +131,21 @@
   window.addEventListener('pointerdown', unlockAudioAndFocus, { passive: true });
   window.addEventListener('touchstart', unlockAudioAndFocus, { passive: true });
 
-  // 5. Chromebook 1366x768 responsive scaling for fixed-size Unity / HTML5 game containers
+  // 7. Live lightweight FPS telemetry bridge to Playground stage header
+  var fpsFrames = 0, fpsLast = performance.now();
+  function tickFps(now) {
+    fpsFrames++;
+    if (now - fpsLast >= 1200) {
+      var fps = Math.min(144, Math.round((fpsFrames * 1000) / (now - fpsLast)));
+      fpsFrames = 0;
+      fpsLast = now;
+      try { window.parent.postMessage({ type: 'kp-fps', fps: fps, turbo: turboMode }, '*'); } catch (e) {}
+    }
+    requestAnimationFrame(tickFps);
+  }
+  if (window.self !== window.top) requestAnimationFrame(tickFps);
+
+  // 8. Chromebook 1366x768 responsive scaling & hide Unity mobile warning banners
   function fitChromebookViewport() {
     try {
       var styleId = 'kp-cb-viewport-style';
@@ -104,6 +154,7 @@
         st.id = styleId;
         st.textContent =
           'html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#000!important;touch-action:manipulation;}' +
+          '#unity-mobile-warning,.unity-mobile-warning{display:none!important;}' +
           '#gameContainer,.webgl-content,#unity-container,#unityContainer{max-width:100vw!important;max-height:100vh!important;}' +
           'canvas{max-width:100vw!important;max-height:100vh!important;outline:none!important;}';
         (document.head || document.documentElement).appendChild(st);

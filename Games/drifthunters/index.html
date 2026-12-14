@@ -1,124 +1,192 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-<script src="../_kp_chromebook.js"></script>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Drift Hunters</title>
-    <meta name="robots" content="noindex,nofollow" />
-    <meta name="description" content="Drift Hunters is an online 3D car drifting game. Race on multiple challenging racetracks and customize your cars.">
-    
-  <meta name="robots" content="noindex,nofollow" />
-    <style>
-      body {
-  margin: 0;
-  padding: 0;
-}
-.webgl-content * {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.webgl-content {
-  position: absolute;
-}
-.webgl-content,
-#gameContainer,
-#unityContainer,
-canvas {
-  width: 100% !important;
-  height: 100% !important;
-}
-.webgl-content .logo,
-.progress {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-}
-.webgl-content .logo {
-  background: url("progressLogo.Light.png") no-repeat center/contain;
-  width: 354px;
-  height: 130px;
-}
-.webgl-content .progress {
-  height: 18px;
-  width: 141px;
-  margin-top: 90px;
-}
-.webgl-content .progress .empty {
-  background: url("progressEmpty.Light.png") no-repeat right/cover;
-  float: right;
-  width: 100%;
-  height: 100%;
-  display: inline-block;
-}
-.webgl-content .progress .full {
-  background: url("progressFull.Light.png") no-repeat left/cover;
-  float: left;
-  width: 0%;
-  height: 100%;
-  display: inline-block;
-}
-.webgl-content .logo.Dark {
-  background-image: url(progressLogo.Dark.png);
-}
-.webgl-content .progress.Dark .empty {
-  background-image: url(progressEmpty.Dark.png);
-}
-.webgl-content .progress.Dark .full {
-  background-image: url(progressFull.Dark.png);
-}
-.webgl-content .footer {
-  margin-top: 5px;
-  height: 38px;
-  line-height: 38px;
-  font-family: Helvetica, Verdana, Arial, sans-serif;
-  font-size: 18px;
-}
-.webgl-content .footer .webgl-logo,
-.title,
-.fullscreen {
-  height: 100%;
-  display: inline-block;
-  background: transparent center no-repeat;
-}
-.webgl-content .footer .webgl-logo {
-  background-image: url(webgl-logo.png);
-  width: 204px;
-  float: left;
-}
-.webgl-content .footer .title {
-  margin-right: 10px;
-  float: right;
-}
-.webgl-content .footer .fullscreen {
-  background-image: url(fullscreen.png);
-  width: 38px;
-  float: right;
-}
-    </style>
-  </head>
-  <body style="margin: 0 auto; overflow: hidden">
-  
-  
-    <div class="webgl-content">
-      <div id="gameContainer" style="width: 100%; height: 100%; margin: 0;"></div>
+<html lang="fr">
+<head>
+  <script src="../_kp_chromebook.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+  <title>Drift Hunters — Neon Turbo Edition</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #070a14; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 5; }
+    .panel { background: rgba(8, 12, 24, 0.78); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(10px); border-radius: 14px; padding: 10px 14px; pointer-events: auto; }
+    .score { font-size: 26px; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .sub { font-size: 11px; color: #94a3b8; letter-spacing: 0.1em; text-transform: uppercase; }
+    .mult { color: #fde68a; font-weight: 800; font-size: 14px; }
+    .controls { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(8,12,24,0.75); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 7px 16px; font-size: 11px; color: #cbd5e1; letter-spacing: 0.04em; pointer-events: none; }
+    button { background: rgba(59,130,246,0.22); border: 1px solid rgba(96,165,250,0.4); color: #fff; border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+    button:hover { background: rgba(59,130,246,0.45); }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div class="panel">
+      <div class="sub">Drift Score</div>
+      <div class="score" id="scoreEl">0</div>
+      <div class="mult" id="comboEl">Combo ×1.0 • Best: 0</div>
+    </div>
+    <div class="panel" style="text-align:right">
+      <div class="sub">Vitesse &amp; Circuit</div>
+      <div style="font-size:20px;font-weight:800;font-variant-numeric:tabular-nums" id="spdEl">0 km/h</div>
+      <div style="margin-top:6px">
+        <button onclick="switchTrack()">Circuit</button>
+        <button onclick="switchCar()">Voiture</button>
+        <button onclick="resetCar()">Reset</button>
+      </div>
+    </div>
   </div>
-    
-  </body>
-  <script src="UnityLoader2019.js"></script>
+  <div class="controls">Z/W ou ↑ Accélérer • Q/A/D ou ←/→ Tourner • Espace Frein à main (Drift) • Shift Nitro</div>
   <script>
-  
-    var gameInstance = UnityLoader.instantiate("gameContainer", "dh.json");
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth, H = canvas.height = innerHeight;
+    addEventListener('resize', () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; });
 
-    function UnityProgress(gameInstance, progress) {
-      if (!gameInstance.Module) {
-        return;
+    const TRACKS = [
+      { name: 'Tokyo Oval', pts: [[0,-520],[540,-520],[760,-220],[760,220],[540,520],[0,520],[-540,520],[-760,220],[-760,-220],[-540,-520]], width: 220 },
+      { name: 'Alpine Hairpin', pts: [[-600,-420],[220,-540],[740,-240],[420,40],[780,380],[180,580],[-480,460],[-780,80],[-320,-80],[-740,-280]], width: 210 }
+    ];
+    const CARS = [
+      { name: 'Skyline GT', color: '#38bdf8', accent: '#bae6fd', power: 0.44, grip: 0.94, driftGrip: 0.985 },
+      { name: 'Supra Gold', color: '#f59e0b', accent: '#fde68a', power: 0.49, grip: 0.935, driftGrip: 0.988 },
+      { name: 'RX-7 Crimson', color: '#f43f5e', accent: '#fda4af', power: 0.46, grip: 0.945, driftGrip: 0.986 }
+    ];
+
+    let trackIdx = 0, carIdx = 0;
+    let bestScore = parseInt(localStorage.getItem('kp_drift_best') || '0');
+    const keys = {};
+    addEventListener('keydown', e => { keys[e.code] = true; });
+    addEventListener('keyup', e => { keys[e.code] = false; });
+
+    const car = { x: 0, y: -520, vx: 0, vy: 0, ang: 0, driftPts: 0, totalScore: 0, combo: 1, nitro: 100 };
+    const skids = [], smoke = [];
+
+    function resetCar() {
+      const p = TRACKS[trackIdx].pts[0];
+      car.x = p[0]; car.y = p[1]; car.vx = 0; car.vy = 0; car.ang = 0; car.driftPts = 0; car.combo = 1;
+      skids.length = 0;
+    }
+    function switchTrack() { trackIdx = (trackIdx + 1) % TRACKS.length; resetCar(); }
+    function switchCar() { carIdx = (carIdx + 1) % CARS.length; }
+
+    function drawTrack(tr) {
+      ctx.save();
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      tr.pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)'; ctx.lineWidth = tr.width + 16; ctx.stroke();
+      ctx.strokeStyle = '#141a2e'; ctx.lineWidth = tr.width; ctx.stroke();
+      ctx.setLineDash([28, 28]);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.restore();
+    }
+
+    function loop() {
+      const spec = CARS[carIdx];
+      const accel = (keys.ArrowUp || keys.KeyW || keys.KeyZ) ? 1 : (keys.ArrowDown || keys.KeyS) ? -0.55 : 0;
+      const steer = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA || keys.KeyQ ? 1 : 0);
+      const handbrake = Boolean(keys.Space);
+      const boost = Boolean(keys.ShiftLeft || keys.ShiftRight) && car.nitro > 1 && accel > 0;
+      if (boost) car.nitro = Math.max(0, car.nitro - 0.7);
+      else car.nitro = Math.min(100, car.nitro + 0.22);
+
+      const speed = Math.hypot(car.vx, car.vy);
+      if (speed > 0.2) {
+        const turnRate = (handbrake ? 0.068 : 0.048) * Math.min(1, speed / 3.2);
+        car.ang += steer * turnRate * (accel < -0.1 ? -1 : 1);
       }
 
-    }
-  </script>
+      const fx = Math.cos(car.ang), fy = Math.sin(car.ang);
+      const thrust = accel * spec.power * (boost ? 1.48 : 1);
+      car.vx += fx * thrust;
+      car.vy += fy * thrust;
 
+      // Split velocity into forward and lateral components for realistic drift slide
+      const forward = car.vx * fx + car.vy * fy;
+      const rx = -fy, ry = fx;
+      const lateral = car.vx * rx + car.vy * ry;
+      const latDamp = handbrake ? 0.945 : 0.86;
+      const newLat = lateral * latDamp;
+      const newFwd = forward * (handbrake ? 0.988 : 0.984);
+
+      car.vx = fx * newFwd + rx * newLat;
+      car.vy = fy * newFwd + ry * newLat;
+      car.x += car.vx; car.y += car.vy;
+
+      const driftAmt = Math.abs(newLat);
+      if (driftAmt > 1.35 && speed > 3.5) {
+        car.driftPts += driftAmt * 2.2 * car.combo;
+        car.combo = Math.min(8, car.combo + 0.008);
+        const bx = car.x - fx * 18, by = car.y - fy * 18;
+        skids.push({ x: bx + rx * 9, y: by + ry * 9, a: 0.45 }, { x: bx - rx * 9, y: by - ry * 9, a: 0.45 });
+        if (skids.length > 520) skids.splice(0, 2);
+        if (Math.random() < 0.55) {
+          smoke.push({ x: bx, y: by, r: 5 + Math.random() * 6, a: 0.45, vx: (Math.random() - 0.5) * 0.8, vy: (Math.random() - 0.5) * 0.8 });
+        }
+      } else if (car.driftPts > 0) {
+        car.totalScore += Math.round(car.driftPts);
+        if (car.totalScore > bestScore) { bestScore = car.totalScore; localStorage.setItem('kp_drift_best', String(bestScore)); }
+        car.driftPts = 0; car.combo = 1;
+      }
+
+      // Render world
+      ctx.fillStyle = '#070a14';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2 - car.x, H / 2 - car.y);
+
+      // Background subtle grid
+      const gx0 = Math.floor((car.x - W) / 80) * 80, gy0 = Math.floor((car.y - H) / 80) * 80;
+      ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = gx0; x < car.x + W; x += 80) { ctx.moveTo(x, car.y - H); ctx.lineTo(x, car.y + H); }
+      for (let y = gy0; y < car.y + H; y += 80) { ctx.moveTo(car.x - W, y); ctx.lineTo(car.x + W, y); }
+      ctx.stroke();
+
+      drawTrack(TRACKS[trackIdx]);
+
+      // Skidmarks
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      for (let i = 0; i < skids.length; i++) {
+        ctx.fillRect(skids[i].x - 2, skids[i].y - 2, 4, 4);
+      }
+
+      // Drift smoke
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const s = smoke[i];
+        s.x += s.vx; s.y += s.vy; s.r += 0.35; s.a -= 0.016;
+        if (s.a <= 0) { smoke.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(226,232,240,${s.a})`; ctx.fill();
+      }
+
+      // Car chassis
+      ctx.save();
+      ctx.translate(car.x, car.y);
+      ctx.rotate(car.ang);
+      if (boost) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(-24, -6); ctx.lineTo(-42 - Math.random() * 14, 0); ctx.lineTo(-24, 6); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-22, -11, 46, 26);
+      ctx.fillStyle = spec.color;
+      ctx.beginPath(); ctx.roundRect(-22, -12, 44, 24, 6); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-8, -9, 18, 18);
+      ctx.fillStyle = spec.accent; ctx.fillRect(18, -10, 4, 6); ctx.fillRect(18, 4, 4, 6);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(-23, -10, 3, 6); ctx.fillRect(-23, 4, 3, 6);
+      ctx.restore();
+      ctx.restore();
+
+      document.getElementById('scoreEl').textContent = (car.totalScore + Math.round(car.driftPts)).toLocaleString('fr-FR');
+      document.getElementById('comboEl').textContent = `Combo ×${car.combo.toFixed(1)} • Best: ${bestScore.toLocaleString('fr-FR')}`;
+      document.getElementById('spdEl').textContent = `${Math.round(speed * 16)} km/h • ${TRACKS[trackIdx].name}`;
+      requestAnimationFrame(loop);
+    }
+    resetCar();
+    loop();
+  </script>
+</body>
 </html>

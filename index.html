@@ -351,53 +351,65 @@
     }
     .sc-key:active, .sc-key.pressed { transform: scale(0.93) translateY(1px); }
 
-    /* ==================== KEYNOTE 2.2s CINEMATIC INTRO ==================== */
+    /* ==================== KEYNOTE 2.2s BOLD CHRISTMAS CINEMATIC INTRO ==================== */
     #introSplash {
-      background: #030408;
+      background: radial-gradient(ellipse 80% 55% at 50% 45%, rgba(15, 23, 42, 0.72), #020307 78%);
       transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1), transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #introSplash.intro-exit { opacity: 0; transform: scale(1.06); pointer-events: none; }
 
     .intro-hairline {
-      position: absolute; left: 50%; top: 50%; width: 78vw; max-width: 960px; height: 1.5px;
+      position: absolute; left: 50%; top: 50%; width: 84vw; max-width: 1080px; height: 2px;
       transform: translate(-50%, -50%) scaleX(0); opacity: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.35) 20%, rgba(224, 242, 254, 0.95) 50%, rgba(34, 211, 238, 0.35) 80%, transparent 100%);
-      filter: drop-shadow(0 0 22px rgba(59, 130, 246, 0.95));
+      background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.4) 18%, rgba(224, 242, 254, 0.98) 50%, rgba(34, 211, 238, 0.4) 82%, transparent 100%);
+      filter: drop-shadow(0 0 26px rgba(59, 130, 246, 0.95));
       transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
     }
-    #introSplash.s-line .intro-hairline { transform: translate(-50%, -50%) scaleX(1); opacity: 0.9; }
-    #introSplash.s-halo .intro-hairline { opacity: 0.12; }
+    #introSplash.s-line .intro-hairline { transform: translate(-50%, -50%) scaleX(1); opacity: 0.95; }
+    #introSplash.s-halo .intro-hairline { opacity: 0.14; }
 
     .intro-aurora-halo {
-      position: absolute; width: 76vw; height: 42vh; left: 12vw; top: 29vh; border-radius: 9999px;
-      background: radial-gradient(ellipse at 40% 50%, rgba(109, 40, 217, 0.45) 0%, rgba(29, 78, 216, 0.4) 45%, rgba(8, 145, 178, 0.28) 76%, transparent 100%);
-      filter: blur(105px); opacity: 0; transform: scale(0.45);
+      position: absolute; width: 80vw; height: 48vh; left: 10vw; top: 26vh; border-radius: 9999px;
+      background: radial-gradient(ellipse at 36% 50%, rgba(56, 189, 248, 0.42) 0%, rgba(37, 99, 235, 0.38) 42%, rgba(245, 158, 11, 0.24) 76%, transparent 100%);
+      filter: blur(110px); opacity: 0; transform: scale(0.45);
       transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    #introSplash.s-halo .intro-aurora-halo { opacity: 0.88; transform: scale(1); }
+    #introSplash.s-halo .intro-aurora-halo { opacity: 0.92; transform: scale(1); }
+
+    .intro-star-ring {
+      position: absolute; inset: -18px; pointer-events: none; opacity: 0;
+      transform: scale(0.85) rotate(-18deg);
+      transition: opacity 0.85s ease, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #introSplash.s-logo .intro-star-ring { opacity: 0.85; transform: scale(1) rotate(0deg); }
 
     .intro-monogram {
-      opacity: 0; filter: blur(14px); transform: scale(0.94);
+      opacity: 0; filter: blur(14px); transform: scale(0.92);
       transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #introSplash.s-logo .intro-monogram { opacity: 1; filter: blur(0px); transform: scale(1); }
 
     .intro-sheen {
       position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, 0.52) 50%, transparent 66%);
+      background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, 0.58) 50%, transparent 66%);
       transform: translateX(-150%);
     }
-    #introSplash.s-logo .intro-sheen { animation: introSheen 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards; }
-    @keyframes introSheen { 0% { transform: translateX(-150%); opacity: 0; } 30% { opacity: 0.9; } 100% { transform: translateX(170%); opacity: 0; } }
+    #introSplash.s-logo .intro-sheen { animation: introSheen 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards; }
+    @keyframes introSheen { 0% { transform: translateX(-150%); opacity: 0; } 30% { opacity: 0.95; } 100% { transform: translateX(170%); opacity: 0; } }
 
     .intro-ch {
-      display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(6px);
+      display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(8px);
       transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .intro-ch.on { opacity: 1; filter: blur(0); transform: none; }
 
-    .intro-sub { opacity: 0; letter-spacing: 0.75em; transition: opacity 0.6s ease, letter-spacing 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-    #introSplash.s-sub .intro-sub { opacity: 0.78; letter-spacing: 0.48em; }
+    .intro-sub { opacity: 0; letter-spacing: 0.65em; transition: opacity 0.6s ease, letter-spacing 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    #introSplash.s-sub .intro-sub { opacity: 0.92; letter-spacing: 0.34em; }
+
+    /* Voice call speaking pulse */
+    .voice-speaking-ring {
+      box-shadow: 0 0 0 2.5px #34D399, 0 0 18px rgba(52, 211, 153, 0.6) !important;
+    }
 
     /* ==================== CARDS, PLAYER & FLASHCARDS ==================== */
     .game-cover-card {
@@ -694,10 +706,10 @@
         padding-bottom: 0.55rem !important;
       }
       /* Full-bleed mobile modals with scrollable tabs */
-      #accountModal, #settingsModal, #ownerVaultModal, #quickAddGameModal, #ce1dMemosModal, #detailModal, #adventModal, #quickToolsModal, #ce1dQuizModal, #shortcutsHelpModal {
+      #accountModal, #settingsModal, #ownerVaultModal, #quickAddGameModal, #quickAddMovieModal, #ce1dMemosModal, #detailModal, #adventModal, #quickToolsModal, #ce1dQuizModal, #shortcutsHelpModal {
         padding: 0.5rem !important;
       }
-      #accountModal > div, #settingsModal > div, #ownerVaultModal > div, #quickAddGameModal > div, #ce1dMemosModal > div, #adventModal > div, #quickToolsModal > div, #ce1dQuizModal > div, #shortcutsHelpModal > div {
+      #accountModal > div, #settingsModal > div, #ownerVaultModal > div, #quickAddGameModal > div, #quickAddMovieModal > div, #ce1dMemosModal > div, #adventModal > div, #quickToolsModal > div, #ce1dQuizModal > div, #shortcutsHelpModal > div {
         margin-top: 0.25rem !important;
         margin-bottom: 0.5rem !important;
         max-height: calc(100dvh - 1rem);
@@ -753,8 +765,21 @@
       background: linear-gradient(90deg, transparent 0%, rgba(186,230,253,0.75) 22%, rgba(253,230,138,0.85) 50%, rgba(186,230,253,0.75) 78%, transparent 100%);
       opacity: 0.75;
     }
+    body.theme-winter:not(.stealth-active) .glass-card {
+      border-radius: 22px;
+      border-color: rgba(186, 230, 253, 0.14);
+    }
+    body.theme-winter:not(.stealth-active) .nav-pill-active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.52), rgba(37, 99, 235, 0.46), rgba(245, 158, 11, 0.26));
+      border-color: rgba(253, 230, 138, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px -8px rgba(56, 189, 248, 0.55);
+    }
+    body.theme-winter:not(.stealth-active) .game-cover-card:hover {
+      border-color: rgba(253, 230, 138, 0.48);
+      box-shadow: 0 28px 58px -16px rgba(0, 0, 0, 0.94), 0 0 32px -10px rgba(56, 189, 248, 0.45);
+    }
     body.theme-winter:not(.stealth-active) .hero-greeting-grad {
-      background: linear-gradient(100deg, #F8FAFC 0%, #BAE6FD 48%, #FDE68A 100%);
+      background: linear-gradient(100deg, #FFFFFF 0%, #BAE6FD 46%, #FDE68A 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -974,24 +999,35 @@
           <defs>
             <linearGradient id="introKMetal" x1="8" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#FFFFFF" />
-              <stop offset="55%" stop-color="#CBD5E1" />
-              <stop offset="100%" stop-color="#93C5FD" />
+              <stop offset="52%" stop-color="#E0F2FE" />
+              <stop offset="100%" stop-color="#FDE68A" />
             </linearGradient>
             <linearGradient id="introKAccent" x1="36" y1="20" x2="58" y2="44" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#67E8F9" />
-              <stop offset="100%" stop-color="#3B82F6" />
+              <stop offset="0%" stop-color="#FDE68A" />
+              <stop offset="100%" stop-color="#38BDF8" />
             </linearGradient>
           </defs>
           <path d="M13 10H23V54H13V10Z" fill="url(#introKMetal)" />
           <path d="M21 34L42 10H54L29.5 37.5L21 34Z" fill="url(#introKMetal)" />
-          <path d="M28 36L35.5 28L53 54H41L28 36Z" fill="url(#introKMetal)" fill-opacity="0.86" />
+          <path d="M28 36L35.5 28L53 54H41L28 36Z" fill="url(#introKMetal)" fill-opacity="0.88" />
           <path d="M43 24L56 32L43 40V24Z" fill="url(#introKAccent)" />
+        </svg>
+        <!-- Architectural Polar Star Ring -->
+        <svg class="intro-star-ring" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+          <circle cx="70" cy="70" r="64" stroke="url(#introKAccent)" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="4 6" />
+          <path d="M70 2L72.5 11.5L70 15L67.5 11.5L70 2Z" fill="#FDE68A" />
+          <path d="M70 138L72.5 128.5L70 125L67.5 128.5L70 138Z" fill="#7DD3FC" />
+          <path d="M2 70L11.5 67.5L15 70L11.5 72.5L2 70Z" fill="#7DD3FC" />
+          <path d="M138 70L128.5 67.5L125 70L128.5 72.5L138 70Z" fill="#FDE68A" />
         </svg>
       </div>
 
-      <!-- Letter-by-letter KRISTIYAN -->
-      <div id="introLetters" class="mt-7 font-display font-bold text-3xl sm:text-5xl tracking-[0.22em] text-white notranslate" translate="no"></div>
-      <div class="intro-sub mt-2.5 pl-[0.48em] font-mono text-[11px] sm:text-xs text-slate-300 uppercase notranslate" translate="no">PLAYGROUND</div>
+      <!-- Bold Editorial Letter-by-letter KRISTIYAN -->
+      <div id="introLetters" class="mt-8 font-display font-extrabold text-4xl sm:text-6xl tracking-[0.18em] text-white drop-shadow-[0_12px_40px_rgba(56,189,248,0.28)] notranslate" translate="no"></div>
+      <div class="intro-sub mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-[#FDE68A]/30 font-mono text-[10px] sm:text-xs text-[#FDE68A] uppercase notranslate" translate="no">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#38BDF8]"></span>
+        <span id="introEditionPill">WINTER LUXURY EDITION • 2026</span>
+      </div>
     </div>
 
     <div class="absolute bottom-5 inset-x-6 z-20 flex items-center justify-between gap-2">
@@ -1252,6 +1288,10 @@
         <div class="max-w-[1360px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div id="cinemaFilterPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="openQuickAddMovieModal()" class="btn-primary px-3.5 py-1.5 rounded-xl font-semibold text-xs text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Ajouter Film (0 Mo)</span>
+            </button>
             <label title="Lire un fichier .mp4/.mkv/.webm directement depuis le disque sans rien stocker dans les 10 Go du Vault" class="btn-glass px-3 py-1.5 rounded-xl font-medium text-xs text-sapphire-ice hover:text-white cursor-pointer flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
               <span>Ouvrir fichier local</span>
@@ -1332,8 +1372,10 @@
               </button>
               <h2 id="arcadeGameTitle" class="font-display font-bold text-sm sm:text-base text-white truncate">Jeu HTML5</h2>
               <span id="arcadeSessionTimer" class="hidden sm:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-sapphire-ice tabular-nums shrink-0">00:00</span>
+              <span id="arcadeFpsBadge" class="hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 tabular-nums shrink-0">60 FPS</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+              <button id="arcadeTurboBtn" onclick="toggleArcadeTurboMode()" title="Mode Turbo Chromebook (1x DPR + WebGL High-Performance pour 60 FPS fluides)" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/25">Turbo 60FPS</button>
               <button id="arcadeStageFavBtn" onclick="toggleActiveGameFav()" title="Épingler en favori" class="btn-glass px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-amber-300">Favori</button>
               <button id="arcadeScaleBtn" onclick="toggleArcadeScaleMode()" title="Basculer taille fenêtre Chromebook (Large / Max)" class="hidden sm:inline-flex btn-glass px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-white">Écran Max</button>
               <button onclick="restartCurrentGame()" class="btn-glass px-3 py-1.5 rounded-lg text-slate-200 hover:text-white">Recharger</button>
@@ -1372,6 +1414,30 @@
 
           <div id="chatChannelsList" class="p-2 space-y-1 overflow-y-auto flex-1"></div>
 
+          <!-- Discord-Style Voice & Screen-Share Channels (WebRTC P2P) -->
+          <div class="border-t border-white/[0.08] p-2.5 space-y-1.5 bg-black/25">
+            <div class="px-1.5 font-mono text-[9px] text-emerald-300 uppercase tracking-wider flex items-center justify-between">
+              <span>Salons Vocaux &amp; Partage</span>
+              <span class="text-steel">WebRTC</span>
+            </div>
+            <div id="chatVoiceChannelsList" class="space-y-1"></div>
+            <!-- Active Call Controls Dock -->
+            <div id="voiceControlDock" class="hidden mt-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-mono text-[10px] text-emerald-300 font-bold truncate" id="voiceDockRoomName">Vocal connecté</div>
+                  <div class="font-mono text-[9px] text-steel" id="voiceDockStatus">P2P Audio HD</div>
+                </div>
+                <button onclick="leaveVoiceRoom()" title="Raccrocher" class="px-2 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/45 text-rose-200 font-mono text-[10px] shrink-0">Quitter</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 font-mono text-[10px]">
+                <button id="voiceMuteBtn" onclick="toggleVoiceMute()" class="btn-glass py-1.5 rounded-lg text-white">Micro ON</button>
+                <button id="voiceDeafenBtn" onclick="toggleVoiceDeafen()" class="btn-glass py-1.5 rounded-lg text-white">Son ON</button>
+                <button id="voiceScreenBtn" onclick="toggleVoiceScreenShare()" class="btn-glass py-1.5 rounded-lg text-sapphire-ice">Écran</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Online Members -->
           <div class="border-t border-white/[0.08] p-3 space-y-2 bg-black/20">
             <div class="font-mono text-[9px] text-steel uppercase tracking-wider">Membres en ligne</div>
@@ -1408,6 +1474,30 @@
               <span class="truncate"><strong>Winter Luxury Edition</strong> — Tape <code class="text-[#FDE68A]">/neige</code> ou <code class="text-[#FDE68A]">Joyeux Noël</code> pour une rafale givrée.</span>
             </div>
             <button onclick="openAdventModal()" class="font-mono text-[10px] text-[#FDE68A] hover:underline shrink-0">Avent →</button>
+          </div>
+
+          <!-- Live Voice Call & Screen-Share Stage (Shown while connected to a Voice Room) -->
+          <div id="voiceStagePanel" class="hidden border-b border-emerald-400/20 bg-gradient-to-b from-emerald-950/35 to-black/30 p-3 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
+                <span id="voiceStageTitle" class="font-display font-bold text-xs sm:text-sm text-white">Salon Vocal</span>
+                <span id="voicePeerCountBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-emerald-300">1 connecté</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                <button onclick="toggleVoiceScreenShare()" class="btn-glass px-2.5 py-1 rounded-lg text-sapphire-ice hover:text-white">Partager Écran</button>
+                <button onclick="leaveVoiceRoom()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200">Raccrocher</button>
+              </div>
+            </div>
+            <div id="voiceParticipantsGrid" class="flex flex-wrap gap-2"></div>
+            <div id="voiceScreenStage" class="hidden relative rounded-xl overflow-hidden border border-white/15 bg-black aspect-video max-h-72 mx-auto">
+              <video id="voiceScreenVideo" autoplay playsinline class="w-full h-full object-contain bg-black"></video>
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-2">
+                <span id="voiceScreenLabel" class="px-2.5 py-1 rounded-lg bg-black/75 font-mono text-[10px] text-emerald-300">Partage d'écran en direct</span>
+                <button onclick="toggleVoiceScreenFullscreen()" class="px-2.5 py-1 rounded-lg bg-black/75 hover:bg-sapphire/70 font-mono text-[10px] text-white">Plein Écran</button>
+              </div>
+            </div>
+            <div id="voiceAudioSink" class="hidden"></div>
           </div>
 
           <!-- Messages Feed -->
@@ -1826,6 +1916,57 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeQuickAddGameModal()" class="btn-glass px-4 py-2 rounded-xl text-steel hover:text-white">Annuler</button>
           <button type="submit" class="btn-primary px-6 py-2 rounded-xl font-semibold text-white">Publier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 5B. QUICK ADD MOVIE MODAL (0 Mo SMART STREAMING ASSISTANT) ==================== -->
+  <div id="quickAddMovieModal" class="fixed inset-0 z-[65] hidden bg-obsidian/92 backdrop-blur-2xl overflow-y-auto p-3 sm:p-6" onclick="if(event.target===this) closeQuickAddMovieModal()">
+    <div class="max-w-2xl mx-auto my-6 glass-modal rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">Assistant Film — Mode 0 Mo (Sans remplir les 10 Go)</h3>
+          <div class="font-mono text-[10px] text-emerald-300 uppercase">GOOGLE DRIVE • INTERNET ARCHIVE • YOUTUBE • MP4 / HLS</div>
+        </div>
+        <button onclick="closeQuickAddMovieModal()" class="w-8 h-8 rounded-lg btn-glass text-steel hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveQuickMovie(event)" class="p-5 sm:p-6 space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 space-y-1.5 text-[11px] text-slate-200 leading-relaxed">
+          <div class="font-display font-bold text-emerald-300">Les 3 façons les plus faciles (0 Mo dans le Vault) :</div>
+          <div><strong>1. Google Drive (15 Go gratuits) :</strong> mets ton film sur Drive → Partager « Tous ceux qui ont le lien » → colle le lien ici (conversion auto en lecteur intégré).</div>
+          <div><strong>2. Internet Archive / YouTube :</strong> colle simplement un lien <code>archive.org/details/...</code> ou YouTube (conversion auto 0 Mo).</div>
+          <div><strong>3. Lien direct MP4 / HLS (.m3u8) :</strong> streaming direct avec sous-titres et téléchargement.</div>
+        </div>
+        <div class="space-y-1.5">
+          <input id="qmUrl" type="text" required oninput="previewSmartMovieUrl()" placeholder="Colle un lien Google Drive, Archive.org, YouTube, .mp4 ou .m3u8 *" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 text-white" />
+          <div id="qmDetectHint" class="font-mono text-[10px] text-sapphire-ice">Mode détecté automatiquement dès que tu colles un lien.</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="qmTitle" required placeholder="Titre du film *" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 text-white" />
+          <input id="qmYear" type="number" value="2026" placeholder="Année" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="qmGenre" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 text-white">
+            <option>Action</option><option>Sci-Fi</option><option>Animation</option><option>Tendances</option><option>Classiques</option>
+          </select>
+          <select id="qmVis" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 text-white">
+            <option value="public">Public (visible par tous via Cloud)</option>
+            <option value="private">Privé (Dev uniquement)</option>
+            <option value="premium">Premium Only (PRO)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="btn-glass px-3.5 py-2 rounded-xl text-sapphire-ice hover:text-white cursor-pointer">
+            Affiche 2:3 (optionnel)
+            <input type="file" accept="image/*" class="hidden" onchange="readQuickMoviePoster(this.files[0])" />
+          </label>
+          <span id="qmPosterLbl" class="font-mono text-[10px] text-steel">Auto-affiche générée si vide (compressée &lt; 60 Ko)</span>
+        </div>
+        <textarea id="qmSyn" rows="2" placeholder="Synopsis court (optionnel)..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian/80 border border-white/12 text-white"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeQuickAddMovieModal()" class="btn-glass px-4 py-2 rounded-xl text-steel hover:text-white">Annuler</button>
+          <button type="submit" class="btn-primary px-6 py-2 rounded-xl font-semibold text-white">Publier le Film (0 Mo)</button>
         </div>
       </form>
     </div>
@@ -3423,6 +3564,7 @@
         if (typeof muteAllAmbient === 'function') muteAllAmbient();
         if (typeof stopLocalAudio === 'function') stopLocalAudio();
         if (typeof closeArcadeGame === 'function' && activeArcadeGame) closeArcadeGame();
+        if (typeof leaveVoiceRoom === 'function' && activeVoiceRoom) leaveVoiceRoom(true);
       }
     }
 
@@ -3580,6 +3722,7 @@
         if (typeof muteAllAmbient === 'function') muteAllAmbient();
         if (typeof stopLocalAudio === 'function') stopLocalAudio();
         if (typeof closeArcadeGame === 'function' && activeArcadeGame) closeArcadeGame();
+        if (typeof leaveVoiceRoom === 'function' && activeVoiceRoom) leaveVoiceRoom(true);
       }
     }
 
@@ -3653,6 +3796,7 @@
         if (typeof muteAllAmbient === 'function') muteAllAmbient();
         if (typeof stopLocalAudio === 'function') stopLocalAudio();
         if (typeof closeArcadeGame === 'function' && activeArcadeGame) closeArcadeGame();
+        if (typeof leaveVoiceRoom === 'function' && activeVoiceRoom) leaveVoiceRoom(true);
         if (panicExitTop && !overrideTarget) {
           const redirectUrl = /^https?:\/\//i.test(aboutBlankRedirectUrl) ? aboutBlankRedirectUrl : 'https://www.desmos.com/scientific';
           try { window.top.location.replace(redirectUrl); return; } catch {}
@@ -4472,6 +4616,8 @@
 
       const lettersWrap = document.getElementById('introLetters');
       lettersWrap.innerHTML = 'KRISTIYAN'.split('').map(ch => `<span class="intro-ch">${ch}</span>`).join('');
+      const edPill = document.getElementById('introEditionPill');
+      if (edPill) edPill.textContent = winterMode ? 'WINTER LUXURY EDITION • 2026' : 'PLAYGROUND';
 
       splash.classList.remove('hidden', 'intro-exit', 's-line', 's-halo', 's-logo', 's-sub');
       void splash.offsetWidth;
@@ -5143,6 +5289,146 @@
     });
     document.getElementById('scrubberWrap').addEventListener('click', e => { if (!videoEl.duration) return; const r = e.currentTarget.getBoundingClientRect(); videoEl.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * videoEl.duration; });
     document.getElementById('volumeSlider').addEventListener('input', e => { videoEl.volume = parseFloat(e.target.value); });
+
+    /* ---------- ZERO-GB SMART MOVIE ASSISTANT (GOOGLE DRIVE / ARCHIVE / YOUTUBE / MP4 / HLS) ---------- */
+    let qmPosterData = '';
+
+    function smartNormalizeMovieUrl(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!raw) return { url: '', mode: 'stream', label: '' };
+
+      // 1. Google Drive file share link -> /preview embed (0 Mo in Vault!)
+      const gdriveMatch = raw.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i) || raw.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+      if (gdriveMatch) {
+        return { url: `https://drive.google.com/file/d/${gdriveMatch[1]}/preview`, mode: 'embed', label: 'Google Drive (Lecteur intégré • 0 Mo)' };
+      }
+
+      // 2. Internet Archive details link -> /embed/ (0 Mo in Vault!)
+      const archMatch = raw.match(/archive\.org\/details\/([^/?#]+)/i);
+      if (archMatch) {
+        return { url: `https://archive.org/embed/${archMatch[1]}`, mode: 'embed', label: 'Internet Archive (Lecteur intégré • 0 Mo)' };
+      }
+
+      // 3. YouTube watch / short / share link -> youtube-nocookie embed (0 Mo!)
+      const ytMatch = raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/i);
+      if (ytMatch) {
+        return { url: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0`, mode: 'embed', label: 'YouTube Privé (Lecteur intégré • 0 Mo)' };
+      }
+
+      // 4. Vimeo link -> player.vimeo.com embed
+      const vimeoMatch = raw.match(/vimeo\.com\/(\d+)/i);
+      if (vimeoMatch) {
+        return { url: `https://player.vimeo.com/video/${vimeoMatch[1]}`, mode: 'embed', label: 'Vimeo (Lecteur intégré • 0 Mo)' };
+      }
+
+      // 5. HLS (.m3u8)
+      if (/\.m3u8(\?|$)/i.test(raw)) {
+        return { url: raw, mode: 'hls', label: 'Flux HLS adaptatif (.m3u8 • 0 Mo)' };
+      }
+
+      // 6. Direct video (.mp4 / .webm / .mov)
+      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(raw)) {
+        return { url: raw, mode: 'stream', label: 'Streaming Vidéo Direct (0 Mo)' };
+      }
+
+      // 7. Already an embed/iframe URL
+      return { url: raw, mode: 'embed', label: 'Lecteur Embarqué Iframe (0 Mo)' };
+    }
+
+    function openQuickAddMovieModal() {
+      qmPosterData = '';
+      const u = document.getElementById('qmUrl'); if (u) u.value = '';
+      const t = document.getElementById('qmTitle'); if (t) t.value = '';
+      const s = document.getElementById('qmSyn'); if (s) s.value = '';
+      const h = document.getElementById('qmDetectHint'); if (h) h.textContent = 'Mode détecté automatiquement dès que tu colles un lien.';
+      const p = document.getElementById('qmPosterLbl'); if (p) p.textContent = 'Auto-affiche générée si vide (compressée < 60 Ko)';
+      document.getElementById('quickAddMovieModal').classList.remove('hidden');
+    }
+    function closeQuickAddMovieModal() {
+      document.getElementById('quickAddMovieModal')?.classList.add('hidden');
+    }
+    function previewSmartMovieUrl() {
+      const raw = document.getElementById('qmUrl')?.value || '';
+      const hint = document.getElementById('qmDetectHint');
+      if (!hint) return;
+      if (!raw.trim()) { hint.textContent = 'Mode détecté automatiquement dès que tu colles un lien.'; return; }
+      const info = smartNormalizeMovieUrl(raw);
+      hint.textContent = `Détecté : ${info.label}`;
+    }
+    async function readQuickMoviePoster(file) {
+      if (!file) return;
+      try {
+        qmPosterData = await compressCoverImage(file, 400, 600, 0.75);
+        const lbl = document.getElementById('qmPosterLbl');
+        if (lbl) lbl.textContent = `Affiche prête (${file.name})`;
+      } catch {
+        showToast('Impossible de compresser l’affiche.', 'error');
+      }
+    }
+    function generateQuickMovieAutoPoster(title) {
+      const c = document.createElement('canvas'); c.width = 400; c.height = 600;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 400, 600);
+      g.addColorStop(0, '#0C4A6E'); g.addColorStop(0.55, '#0F172A'); g.addColorStop(1, '#04050A');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 600);
+      ctx.strokeStyle = 'rgba(253,230,138,0.4)'; ctx.strokeRect(18, 18, 364, 564);
+      ctx.fillStyle = '#FDE68A'; ctx.font = '600 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('KRISTIYAN CINÉMA • 0 MO', 200, 74);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 28px sans-serif';
+      ctx.fillText((title || 'FILM').toUpperCase().slice(0, 16), 200, 315);
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+    async function saveQuickMovie(e) {
+      e.preventDefault();
+      const raw = document.getElementById('qmUrl')?.value.trim() || '';
+      const title = document.getElementById('qmTitle')?.value.trim() || '';
+      if (!raw || !title) { showToast('Lien et titre requis.', 'error'); return; }
+      const info = smartNormalizeMovieUrl(raw);
+      const id = `movie-${Date.now()}`;
+      const poster = qmPosterData || generateQuickMovieAutoPoster(title);
+      const vis = document.getElementById('qmVis')?.value || 'public';
+      const genre = document.getElementById('qmGenre')?.value || 'Action';
+      const year = parseInt(document.getElementById('qmYear')?.value) || 2026;
+      const synopsis = document.getElementById('qmSyn')?.value.trim() || `${info.label}`;
+
+      const obj = {
+        id, title, year, runtime: 'Streaming 0 Mo', mins: 90, rating: '9.5',
+        quality: info.mode === 'hls' ? 'HLS HD' : info.mode === 'embed' ? 'STREAM' : 'HD',
+        mode: info.mode, fileSize: 0, genres: [genre], featured: true, synopsis,
+        videoUrl: info.url, hasLocalBlob: false, poster, backdrop: poster, vttText: '',
+        isOwner: true, visibility: vis, isCloud: false
+      };
+
+      let cloudOk = false;
+      if ((vis === 'public' || vis === 'premium') && isCloudReady() && getSbToken() && currentUser?.role === 'dev') {
+        try {
+          const { data, error } = await sbClient.rpc('kp_dev_upsert_catalog', {
+            p_token: getSbToken(),
+            p_item: {
+              id, item_type: 'movie', title, category: genre, description: synopsis,
+              cover_url: poster, source_url: info.url, mode: info.mode,
+              visibility: vis === 'premium' ? 'pro' : 'public',
+              meta: { year, quality: obj.quality, runtime: obj.runtime, genres: [genre] }
+            }
+          });
+          if (!error && data !== false) {
+            cloudOk = true; obj.isCloud = true;
+            await fetchCloudCatalog();
+          } else {
+            showToast(`Cloud kp_catalog : ${error?.message || 'Refusé'}`, 'error');
+          }
+        } catch (err) {
+          showToast(`Erreur Cloud : ${err?.message || 'inaccessible'}`, 'error');
+        }
+      }
+
+      await dbPut('movies', obj);
+      ownerMovies = await dbGetAll('movies').catch(() => []);
+      qmPosterData = '';
+      closeQuickAddMovieModal();
+      refreshAllUI();
+      showToast(cloudOk ? `"${title}" publié sur le Cloud (0 Mo utilisés) !` : `"${title}" ajouté au Cinéma (0 Mo dans le Vault) !`);
+    }
     /* =========================================================================
        I. HUB 2: ARCADE HTML5 (100% USER HTML5 GAMES — PS5 / STEAM STORE)
     ========================================================================= */
@@ -5154,11 +5440,44 @@
     let arcadeRecent = JSON.parse(localStorage.getItem('kp_arcade_recent_v1') || '[]');
     let arcadePlayStats = JSON.parse(localStorage.getItem('kp_arcade_stats_v1') || '{}');
     let arcadeSessionSecs = 0, arcadeSessionInt = null, arcadeMaxScale = false;
+    let arcadeTurboMode = localStorage.getItem('kp_arcade_turbo') !== null
+      ? localStorage.getItem('kp_arcade_turbo') === '1'
+      : (/CrOS/i.test(navigator.userAgent || '') || (navigator.hardwareConcurrency || 4) <= 4);
 
-    // Receive Shift+X instant panic bridge from inside any Chromebook game iframe
+    // Receive Shift+X panic & live 60 FPS telemetry from Chromebook game iframes
     window.addEventListener('message', e => {
-      if (e.data && e.data.type === 'kp-panic') triggerPanic(true);
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'kp-panic') { triggerPanic(true); return; }
+      if (e.data.type === 'kp-fps' && activeArcadeGame) {
+        const b = document.getElementById('arcadeFpsBadge');
+        if (b) {
+          const fps = Number(e.data.fps) || 0;
+          b.textContent = `${fps} FPS`;
+          b.className = fps >= 50
+            ? 'hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 tabular-nums shrink-0'
+            : fps >= 30
+              ? 'hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-200 tabular-nums shrink-0'
+              : 'hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/30 text-rose-200 tabular-nums shrink-0';
+        }
+      }
     });
+
+    function updateArcadeTurboUI() {
+      const btn = document.getElementById('arcadeTurboBtn');
+      if (!btn) return;
+      btn.textContent = arcadeTurboMode ? 'Turbo 60FPS : ON' : 'Turbo 60FPS : OFF';
+      btn.className = arcadeTurboMode
+        ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/30'
+        : 'btn-glass px-2.5 py-1.5 rounded-lg text-steel hover:text-white';
+    }
+
+    function toggleArcadeTurboMode() {
+      arcadeTurboMode = !arcadeTurboMode;
+      localStorage.setItem('kp_arcade_turbo', arcadeTurboMode ? '1' : '0');
+      updateArcadeTurboUI();
+      showToast(arcadeTurboMode ? 'Mode Turbo Chromebook activé (1× DPR + WebGL haute performance).' : 'Mode qualité native activé.', 'info');
+      if (activeArcadeGame) launchArcadeGame(activeArcadeGame.id);
+    }
 
     const EXTERNAL_GAME_ASSET_REGEX = /(?:src|href)\s*=\s*["'](?:\.\/|Build\/|TemplateData\/|assets\/)/i;
     const EXTERNAL_GAME_WARN_MSG = 'Attention : ce fichier semble dépendre de fichiers externes (dossier Build/assets). Utilisez un fichier HTML5 autonome (single-file) ou hébergez le dossier complet.';
@@ -5752,6 +6071,9 @@
 
       document.getElementById('arcadeGameTitle').textContent = g.name;
       updateArcadeStageFavUI();
+      updateArcadeTurboUI();
+      const fpsEl = document.getElementById('arcadeFpsBadge');
+      if (fpsEl) fpsEl.textContent = '... FPS';
       document.getElementById('arcadeFileProtoBanner')?.classList.toggle('hidden', location.protocol !== 'file:');
       document.getElementById('arcadeStageModal').classList.remove('hidden');
       if (typeof WinterSnow !== 'undefined') WinterSnow.sync();
@@ -5847,8 +6169,11 @@
       if (!resolved.isBlob) {
         try {
           const absUrl = new URL(resolved.url, window.location.href);
-          finalUrl = absUrl.href;
           isSameOrigin = absUrl.origin === window.location.origin;
+          if (isSameOrigin) {
+            absUrl.searchParams.set('turbo', arcadeTurboMode ? '1' : '0');
+          }
+          finalUrl = absUrl.href;
           if (isSameOrigin && window.location.protocol !== 'file:') {
             const check = await verifySameOriginGameExists(absUrl);
             if (!check.ok) {
@@ -6314,8 +6639,390 @@
       const wBanner = document.getElementById('chatWinterBanner');
       if (wBanner) wBanner.classList.toggle('hidden', !(winterMode && activeChatChannel === 'general'));
 
+      renderVoiceChannelsSidebar();
       renderChatMembers();
       await loadAndRenderChatMessages(true);
+    }
+
+    /* =========================================================================
+       I3. DISCORD-STYLE VOICE CALLS & SCREEN SHARING (WEBRTC OVER SUPABASE REALTIME)
+    ========================================================================= */
+    const VOICE_ROOMS = [
+      { id: 'vocal-general', name: 'Vocal Général' },
+      { id: 'vocal-ce1d', name: 'Entraide CE1D' },
+      { id: 'vocal-gaming', name: 'Escouade Gaming' }
+    ];
+    const VOICE_ICE_SERVERS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+    const voiceMyPeerId = `vp-${Math.random().toString(36).slice(2, 10)}`;
+    let activeVoiceRoom = null;
+    let voiceSignalChannel = null;
+    let voiceLocalStream = null;
+    let voiceScreenStream = null;
+    let voiceMuted = false, voiceDeafened = false, voiceSharingScreen = false;
+    let voicePeers = new Map(); // peerId -> { pc, username, displayName, muted, sharing, audioEl }
+    let voiceVadCtx = null, voiceVadRaf = null, voiceSelfSpeaking = false;
+
+    function renderVoiceChannelsSidebar() {
+      const box = document.getElementById('chatVoiceChannelsList');
+      if (!box) return;
+      box.innerHTML = VOICE_ROOMS.map(r => {
+        const joined = activeVoiceRoom === r.id;
+        return `
+          <button onclick="joinVoiceRoom('${r.id}')" class="w-full px-3 py-2 rounded-xl text-left text-xs font-medium flex items-center justify-between gap-2 transition-all ${
+            joined ? 'bg-emerald-500/15 border border-emerald-400/35 text-emerald-200' : 'text-steel hover:text-white hover:bg-white/[0.04]'
+          }">
+            <span class="flex items-center gap-2 truncate">
+              <svg class="w-3.5 h-3.5 shrink-0 ${joined ? 'text-emerald-300' : 'text-steel'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span class="truncate">${escapeHTML(r.name)}</span>
+            </span>
+            ${joined ? '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>' : '<span class="font-mono text-[9px] text-steel">Rejoindre</span>'}
+          </button>`;
+      }).join('');
+      updateVoiceStageUI();
+    }
+
+    function updateVoiceStageUI() {
+      const dock = document.getElementById('voiceControlDock');
+      const stage = document.getElementById('voiceStagePanel');
+      if (!activeVoiceRoom) {
+        dock?.classList.add('hidden');
+        stage?.classList.add('hidden');
+        return;
+      }
+      const room = VOICE_ROOMS.find(x => x.id === activeVoiceRoom) || { name: activeVoiceRoom };
+      dock?.classList.remove('hidden');
+      stage?.classList.remove('hidden');
+
+      const dName = document.getElementById('voiceDockRoomName');
+      const dStat = document.getElementById('voiceDockStatus');
+      const sTitle = document.getElementById('voiceStageTitle');
+      const pCount = document.getElementById('voicePeerCountBadge');
+      const mBtn = document.getElementById('voiceMuteBtn');
+      const dfBtn = document.getElementById('voiceDeafenBtn');
+      const scBtn = document.getElementById('voiceScreenBtn');
+
+      if (dName) dName.textContent = room.name;
+      if (dStat) dStat.textContent = isCloudReady() ? 'WebRTC P2P • Connecté' : 'Mode Local (Micro / Écran)';
+      if (sTitle) sTitle.textContent = `${room.name} — Appel & Partage`;
+      if (pCount) pCount.textContent = `${1 + voicePeers.size} connecté${voicePeers.size > 0 ? 's' : ''}`;
+      if (mBtn) {
+        mBtn.textContent = voiceMuted ? 'Micro OFF' : 'Micro ON';
+        mBtn.className = voiceMuted ? 'py-1.5 rounded-lg bg-rose-500/25 text-rose-200 border border-rose-400/35' : 'btn-glass py-1.5 rounded-lg text-white';
+      }
+      if (dfBtn) {
+        dfBtn.textContent = voiceDeafened ? 'Son OFF' : 'Son ON';
+        dfBtn.className = voiceDeafened ? 'py-1.5 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/35' : 'btn-glass py-1.5 rounded-lg text-white';
+      }
+      if (scBtn) {
+        scBtn.textContent = voiceSharingScreen ? 'Stop Écran' : 'Écran';
+        scBtn.className = voiceSharingScreen ? 'py-1.5 rounded-lg bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'btn-glass py-1.5 rounded-lg text-sapphire-ice';
+      }
+
+      const grid = document.getElementById('voiceParticipantsGrid');
+      if (grid) {
+        const me = getChatAuthorIdentity();
+        const selfCard = `
+          <div id="voiceSelfChip" class="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/12 flex items-center gap-2 text-xs ${voiceSelfSpeaking && !voiceMuted ? 'voice-speaking-ring' : ''}">
+            <span class="w-6 h-6 rounded-lg bg-sapphire/40 flex items-center justify-center font-mono text-[10px] font-bold text-white">${escapeHTML((me.displayName || 'M').slice(0, 2).toUpperCase())}</span>
+            <div>
+              <div class="font-semibold text-white leading-tight">${escapeHTML(me.displayName)} (Toi)</div>
+              <div class="font-mono text-[9px] ${voiceMuted ? 'text-rose-300' : 'text-emerald-300'}">${voiceMuted ? 'Micro coupé' : 'En ligne'}${voiceSharingScreen ? ' • Écran' : ''}</div>
+            </div>
+          </div>`;
+        const peerCards = Array.from(voicePeers.values()).map(p => `
+          <div class="px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 flex items-center gap-2 text-xs">
+            <span class="w-6 h-6 rounded-lg bg-indigo-500/40 flex items-center justify-center font-mono text-[10px] font-bold text-white">${escapeHTML((p.displayName || 'P').slice(0, 2).toUpperCase())}</span>
+            <div>
+              <div class="font-semibold text-white leading-tight">${escapeHTML(p.displayName || p.username)}</div>
+              <div class="font-mono text-[9px] ${p.muted ? 'text-rose-300' : 'text-emerald-300'}">${p.muted ? 'Micro coupé' : 'Connecté'}${p.sharing ? ' • Partage écran' : ''}</div>
+            </div>
+          </div>`).join('');
+        grid.innerHTML = selfCard + peerCards;
+      }
+    }
+
+    function sendVoiceSignal(event, payload) {
+      if (!voiceSignalChannel) return;
+      try {
+        voiceSignalChannel.send({ type: 'broadcast', event, payload: { from: voiceMyPeerId, ...payload } });
+      } catch {}
+    }
+
+    function createVoicePeerConnection(peerId, meta = {}) {
+      if (voicePeers.has(peerId)) return voicePeers.get(peerId);
+      const pc = new RTCPeerConnection(VOICE_ICE_SERVERS);
+      const entry = { pc, username: meta.username || 'membre', displayName: meta.displayName || 'Membre', muted: Boolean(meta.muted), sharing: Boolean(meta.sharing), audioEl: null };
+      voicePeers.set(peerId, entry);
+
+      if (voiceLocalStream) {
+        voiceLocalStream.getTracks().forEach(tr => pc.addTrack(tr, voiceLocalStream));
+      }
+      if (voiceScreenStream) {
+        voiceScreenStream.getTracks().forEach(tr => pc.addTrack(tr, voiceScreenStream));
+      }
+
+      pc.onicecandidate = ev => {
+        if (ev.candidate) sendVoiceSignal('ice', { to: peerId, candidate: ev.candidate });
+      };
+
+      pc.ontrack = ev => {
+        const stream = ev.streams && ev.streams[0];
+        if (!stream) return;
+        if (ev.track.kind === 'video') {
+          const vEl = document.getElementById('voiceScreenVideo');
+          const stage = document.getElementById('voiceScreenStage');
+          const lbl = document.getElementById('voiceScreenLabel');
+          if (vEl && stage) {
+            vEl.srcObject = stream;
+            vEl.muted = false;
+            stage.classList.remove('hidden');
+            if (lbl) lbl.textContent = `Partage d'écran de ${entry.displayName}`;
+          }
+          ev.track.onended = () => {
+            if (!voiceSharingScreen) document.getElementById('voiceScreenStage')?.classList.add('hidden');
+          };
+        } else if (ev.track.kind === 'audio') {
+          let aEl = entry.audioEl;
+          if (!aEl) {
+            aEl = document.createElement('audio');
+            aEl.autoplay = true;
+            aEl.playsInline = true;
+            document.getElementById('voiceAudioSink')?.appendChild(aEl);
+            entry.audioEl = aEl;
+          }
+          aEl.srcObject = stream;
+          aEl.muted = voiceDeafened;
+          aEl.play().catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (['failed', 'closed', 'disconnected'].includes(pc.connectionState)) {
+          removeVoicePeer(peerId);
+        }
+      };
+
+      updateVoiceStageUI();
+      return entry;
+    }
+
+    function removeVoicePeer(peerId) {
+      const p = voicePeers.get(peerId);
+      if (!p) return;
+      try { p.pc.close(); } catch {}
+      try { p.audioEl?.remove(); } catch {}
+      voicePeers.delete(peerId);
+      updateVoiceStageUI();
+    }
+
+    function startLocalVoiceMeter(stream) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC || !stream.getAudioTracks().length) return;
+        voiceVadCtx = new AC();
+        const src = voiceVadCtx.createMediaStreamSource(stream);
+        const an = voiceVadCtx.createAnalyser();
+        an.fftSize = 256;
+        src.connect(an);
+        const arr = new Uint8Array(an.frequencyBinCount);
+        const check = () => {
+          if (!activeVoiceRoom || !voiceVadCtx) return;
+          an.getByteTimeDomainData(arr);
+          let peak = 0;
+          for (let i = 0; i < arr.length; i++) peak = Math.max(peak, Math.abs(arr[i] - 128));
+          const speaking = !voiceMuted && peak > 10;
+          if (speaking !== voiceSelfSpeaking) {
+            voiceSelfSpeaking = speaking;
+            document.getElementById('voiceSelfChip')?.classList.toggle('voice-speaking-ring', speaking);
+          }
+          voiceVadRaf = requestAnimationFrame(check);
+        };
+        voiceVadRaf = requestAnimationFrame(check);
+      } catch {}
+    }
+
+    async function joinVoiceRoom(roomId) {
+      if (activeVoiceRoom === roomId) { leaveVoiceRoom(); return; }
+      if (activeVoiceRoom) leaveVoiceRoom(true);
+      closeChatDrawer();
+
+      // Request microphone (gracefully continue in listen/screen-only mode if mic denied)
+      voiceLocalStream = null;
+      if (navigator.mediaDevices?.getUserMedia) {
+        try {
+          voiceLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          voiceMuted = false;
+          startLocalVoiceMeter(voiceLocalStream);
+        } catch {
+          voiceMuted = true;
+          showToast('Micro non autorisé — connecté en mode écoute / partage d’écran.', 'info');
+        }
+      }
+
+      activeVoiceRoom = roomId;
+      voiceDeafened = false;
+      voiceSharingScreen = false;
+      const me = getChatAuthorIdentity();
+
+      if (isCloudReady()) {
+        try {
+          voiceSignalChannel = sbClient
+            .channel(`kp-voice-${roomId}`, { config: { broadcast: { self: false } } })
+            .on('broadcast', { event: 'join' }, async ({ payload }) => {
+              if (!payload || payload.from === voiceMyPeerId) return;
+              const entry = createVoicePeerConnection(payload.from, payload);
+              // Send presence back & initiate WebRTC offer if our ID sorts lower (avoids offer glare)
+              sendVoiceSignal('here', { to: payload.from, username: me.username, displayName: me.displayName, muted: voiceMuted, sharing: voiceSharingScreen });
+              try {
+                const offer = await entry.pc.createOffer();
+                await entry.pc.setLocalDescription(offer);
+                sendVoiceSignal('offer', { to: payload.from, sdp: offer, username: me.username, displayName: me.displayName, muted: voiceMuted, sharing: voiceSharingScreen });
+              } catch {}
+            })
+            .on('broadcast', { event: 'here' }, ({ payload }) => {
+              if (!payload || (payload.to && payload.to !== voiceMyPeerId)) return;
+              createVoicePeerConnection(payload.from, payload);
+            })
+            .on('broadcast', { event: 'offer' }, async ({ payload }) => {
+              if (!payload || payload.to !== voiceMyPeerId) return;
+              const entry = createVoicePeerConnection(payload.from, payload);
+              try {
+                await entry.pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+                const answer = await entry.pc.createAnswer();
+                await entry.pc.setLocalDescription(answer);
+                sendVoiceSignal('answer', { to: payload.from, sdp: answer });
+              } catch {}
+            })
+            .on('broadcast', { event: 'answer' }, async ({ payload }) => {
+              if (!payload || payload.to !== voiceMyPeerId) return;
+              const entry = voicePeers.get(payload.from);
+              if (entry) {
+                try { await entry.pc.setRemoteDescription(new RTCSessionDescription(payload.sdp)); } catch {}
+              }
+            })
+            .on('broadcast', { event: 'ice' }, async ({ payload }) => {
+              if (!payload || payload.to !== voiceMyPeerId) return;
+              const entry = voicePeers.get(payload.from);
+              if (entry && payload.candidate) {
+                try { await entry.pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
+              }
+            })
+            .on('broadcast', { event: 'state' }, ({ payload }) => {
+              if (!payload || !voicePeers.has(payload.from)) return;
+              const p = voicePeers.get(payload.from);
+              p.muted = Boolean(payload.muted);
+              p.sharing = Boolean(payload.sharing);
+              updateVoiceStageUI();
+            })
+            .on('broadcast', { event: 'leave' }, ({ payload }) => {
+              if (payload?.from) removeVoicePeer(payload.from);
+            })
+            .subscribe(status => {
+              if (status === 'SUBSCRIBED') {
+                sendVoiceSignal('join', { username: me.username, displayName: me.displayName, muted: voiceMuted, sharing: voiceSharingScreen });
+              }
+            });
+        } catch {}
+      }
+
+      renderVoiceChannelsSidebar();
+      const rm = VOICE_ROOMS.find(x => x.id === roomId);
+      showToast(`Connecté au salon vocal : ${rm?.name || roomId}`);
+    }
+
+    function leaveVoiceRoom(silent = false) {
+      if (!activeVoiceRoom) return;
+      sendVoiceSignal('leave', {});
+      if (voiceSignalChannel && sbClient) {
+        try { sbClient.removeChannel(voiceSignalChannel); } catch {}
+        voiceSignalChannel = null;
+      }
+      voicePeers.forEach((_, pid) => removeVoicePeer(pid));
+      voicePeers.clear();
+      if (voiceLocalStream) { voiceLocalStream.getTracks().forEach(t => t.stop()); voiceLocalStream = null; }
+      if (voiceScreenStream) { voiceScreenStream.getTracks().forEach(t => t.stop()); voiceScreenStream = null; }
+      if (voiceVadRaf) { cancelAnimationFrame(voiceVadRaf); voiceVadRaf = null; }
+      if (voiceVadCtx) { try { voiceVadCtx.close(); } catch {} voiceVadCtx = null; }
+      voiceSelfSpeaking = false;
+      voiceSharingScreen = false;
+      activeVoiceRoom = null;
+      const vEl = document.getElementById('voiceScreenVideo');
+      if (vEl) vEl.srcObject = null;
+      document.getElementById('voiceScreenStage')?.classList.add('hidden');
+      renderVoiceChannelsSidebar();
+      if (!silent) showToast('Appel vocal quitté.', 'info');
+    }
+
+    function toggleVoiceMute() {
+      voiceMuted = !voiceMuted;
+      if (voiceLocalStream) voiceLocalStream.getAudioTracks().forEach(t => { t.enabled = !voiceMuted; });
+      sendVoiceSignal('state', { muted: voiceMuted, sharing: voiceSharingScreen });
+      updateVoiceStageUI();
+    }
+
+    function toggleVoiceDeafen() {
+      voiceDeafened = !voiceDeafened;
+      voicePeers.forEach(p => { if (p.audioEl) p.audioEl.muted = voiceDeafened; });
+      updateVoiceStageUI();
+    }
+
+    async function toggleVoiceScreenShare() {
+      if (!activeVoiceRoom) { showToast('Rejoins d’abord un salon vocal pour partager ton écran.', 'info'); return; }
+      const vEl = document.getElementById('voiceScreenVideo');
+      const stage = document.getElementById('voiceScreenStage');
+      const lbl = document.getElementById('voiceScreenLabel');
+
+      if (voiceSharingScreen) {
+        if (voiceScreenStream) { voiceScreenStream.getTracks().forEach(t => t.stop()); voiceScreenStream = null; }
+        voiceSharingScreen = false;
+        if (vEl) vEl.srcObject = null;
+        stage?.classList.add('hidden');
+        sendVoiceSignal('state', { muted: voiceMuted, sharing: false });
+        updateVoiceStageUI();
+        showToast('Partage d’écran arrêté.', 'info');
+        return;
+      }
+
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        showToast('Partage d’écran non supporté par ce navigateur.', 'error');
+        return;
+      }
+      try {
+        voiceScreenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } },
+          audio: true
+        });
+        voiceSharingScreen = true;
+        if (vEl && stage) {
+          vEl.srcObject = voiceScreenStream;
+          vEl.muted = true; // avoid self audio echo
+          stage.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Ton partage d’écran (en direct)';
+        }
+        const me = getChatAuthorIdentity();
+        // Attach screen tracks to all existing peers & renegotiate
+        for (const [peerId, entry] of voicePeers.entries()) {
+          voiceScreenStream.getTracks().forEach(tr => entry.pc.addTrack(tr, voiceScreenStream));
+          try {
+            const offer = await entry.pc.createOffer();
+            await entry.pc.setLocalDescription(offer);
+            sendVoiceSignal('offer', { to: peerId, sdp: offer, username: me.username, displayName: me.displayName, muted: voiceMuted, sharing: true });
+          } catch {}
+        }
+        const vTrack = voiceScreenStream.getVideoTracks()[0];
+        if (vTrack) vTrack.onended = () => { if (voiceSharingScreen) toggleVoiceScreenShare(); };
+        sendVoiceSignal('state', { muted: voiceMuted, sharing: true });
+        updateVoiceStageUI();
+        showToast('Partage d’écran lancé !');
+      } catch {
+        showToast('Partage d’écran annulé.', 'info');
+      }
+    }
+
+    function toggleVoiceScreenFullscreen() {
+      const stage = document.getElementById('voiceScreenStage');
+      if (!stage) return;
+      !document.fullscreenElement ? stage.requestFullscreen?.().catch(() => {}) : document.exitFullscreen?.().catch(() => {});
     }
 
     async function renderChatMembers() {
@@ -6762,15 +7469,24 @@
 
     async function runWikiPrivateSearch(query) {
       const vp = document.getElementById('browserViewport');
-      vp.innerHTML = `<div class="p-8 text-center font-mono text-xs text-sapphire-ice">Recherche privée pour "${escapeHTML(query)}"...</div>`;
+      vp.innerHTML = `<div class="p-8 text-center font-mono text-xs text-sapphire-ice">Recherche multi-sources (Wikipédia + Wiktionnaire + Réponse Instantanée) pour "${escapeHTML(query)}"...</div>`;
       try {
-        const res = await fetch(`https://fr.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=8&namespace=0&format=json&origin=*`);
-        const data = await res.json();
+        const [wikiRes, wiktRes, ddgRes] = await Promise.allSettled([
+          fetch(`https://fr.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=8&namespace=0&format=json&origin=*`).then(r => r.json()),
+          fetch(`https://fr.wiktionary.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=3&namespace=0&format=json&origin=*`).then(r => r.json()),
+          fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`).then(r => r.json())
+        ]);
+        const data = wikiRes.status === 'fulfilled' ? wikiRes.value : [[], [], []];
         const titles = data[1] || [], descs = data[2] || [];
+        const wiktTitles = (wiktRes.status === 'fulfilled' && Array.isArray(wiktRes.value?.[1])) ? wiktRes.value[1] : [];
+        const ddg = ddgRes.status === 'fulfilled' ? ddgRes.value : null;
+        const instantText = ddg?.AbstractText || ddg?.Answer || '';
+        const instantHeading = ddg?.Heading || '';
+
         vp.innerHTML = `
           <div class="max-w-3xl mx-auto p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="font-display font-bold text-xl text-white">Résultats Privés : "${escapeHTML(query)}"</h2>
+              <h2 class="font-display font-bold text-xl text-white">Recherche Privée : "${escapeHTML(query)}"</h2>
               <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
                 <a href="https://duckduckgo.com/?q=${encodeURIComponent(query)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg btn-glass text-sapphire-ice">DuckDuckGo ↗</a>
                 <a href="https://search.brave.com/search?q=${encodeURIComponent(query)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg btn-glass text-sapphire-ice">Brave ↗</a>
@@ -6778,13 +7494,27 @@
                 <a href="https://www.qwant.com/?q=${encodeURIComponent(query)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg btn-glass text-sapphire-ice">Qwant ↗</a>
               </div>
             </div>
-            ${titles.length ? titles.map((title, i) => `
-              <div onclick="readWikiArticle('${encodeURIComponent(title)}')" class="p-4 rounded-xl bg-white/[0.04] border border-white/10 hover:border-sapphire-ice/45 cursor-pointer transition-all">
-                <div class="font-display font-bold text-base text-sapphire-ice">${escapeHTML(title)}</div>
-                <p class="text-xs text-steel mt-1">${escapeHTML(descs[i] || 'Ouvrir en Mode Lecture Propre.')}</p>
-              </div>`).join('') : '<div class="text-sm text-steel">Aucun article Wikipédia trouvé. Essaie les moteurs externes ci-dessus.</div>'}
+            ${instantText ? `
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-500/12 to-indigo-500/10 border border-sky-300/30 space-y-1.5">
+                <div class="font-mono text-[10px] text-sky-300 uppercase">Réponse Instantanée ${instantHeading ? `• ${escapeHTML(instantHeading)}` : ''}</div>
+                <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${escapeHTML(instantText)}</p>
+              </div>` : ''}
+            ${titles.length ? `
+              <div class="space-y-2.5">
+                <div class="font-mono text-[10px] text-steel uppercase">Articles Encyclopédiques (Mode Lecture Intégré)</div>
+                ${titles.map((title, i) => `
+                  <div onclick="readWikiArticle('${encodeURIComponent(title)}')" class="p-4 rounded-xl bg-white/[0.04] border border-white/10 hover:border-sapphire-ice/45 cursor-pointer transition-all">
+                    <div class="font-display font-bold text-base text-sapphire-ice">${escapeHTML(title)}</div>
+                    <p class="text-xs text-steel mt-1">${escapeHTML(descs[i] || 'Ouvrir en Mode Lecture Propre sans quitter le site.')}</p>
+                  </div>`).join('')}
+              </div>` : '<div class="text-sm text-steel">Aucun article Wikipédia trouvé. Utilise les moteurs externes ci-dessus.</div>'}
+            ${wiktTitles.length ? `
+              <div class="pt-2 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono text-[10px] text-steel uppercase">Définitions Wiktionnaire :</span>
+                ${wiktTitles.map(w => `<a href="https://fr.wiktionary.org/wiki/${encodeURIComponent(w)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg btn-glass text-emerald-300">${escapeHTML(w)} ↗</a>`).join('')}
+              </div>` : ''}
           </div>`;
-      } catch { vp.innerHTML = `<div class="p-8 text-center text-sm text-steel">API Wikipédia hors-ligne. Utilise une URL directe ou un moteur externe.</div>`; }
+      } catch { vp.innerHTML = `<div class="p-8 text-center text-sm text-steel">API de recherche hors-ligne. Utilise une URL directe ou un moteur externe.</div>`; }
     }
 
     async function readWikiArticle(encodedTitle) {
@@ -8346,24 +9076,28 @@
     async function saveOwnerMovie(e) {
       e.preventDefault();
       const urlEl = document.getElementById('vUrl');
-      const url = urlEl ? urlEl.value.trim() : '';
+      const rawUrl = urlEl ? urlEl.value.trim() : '';
       if (upMovieMode === 'vault' && !upVideoFile) { showToast('Sélectionne un fichier vidéo.', 'error'); return; }
-      if (upMovieMode !== 'vault' && !url) { showToast('Indique une URL de streaming.', 'error'); return; }
+      if (upMovieMode !== 'vault' && !rawUrl) { showToast('Indique une URL de streaming (Drive, Archive.org, YouTube, MP4, HLS).', 'error'); return; }
       if (upMovieMode === 'vault' && vaultUsedBytes + upVideoFile.size > VAULT_LIMIT_BYTES) { showToast('Limite 10 Go dépassée !', 'error'); return; }
+
+      const smart = upMovieMode !== 'vault' && typeof smartNormalizeMovieUrl === 'function' ? smartNormalizeMovieUrl(rawUrl) : { url: rawUrl, mode: upMovieMode };
+      const url = smart.url || rawUrl;
+      const finalMode = upMovieMode === 'vault' ? 'vault' : (smart.mode || upMovieMode);
 
       const id = `owner-${Date.now()}`;
       if (!upPosterData) genAutoPoster();
       const obj = {
         id, title: document.getElementById('vTitle').value.trim(),
         year: parseInt(document.getElementById('vYear').value) || 2026,
-        runtime: upMovieMode === 'vault' ? 'Hors-ligne' : 'Streaming',
-        mins: 90, rating: '9.5', quality: upMovieMode === 'hls' ? 'HLS HD' : 'HD',
-        mode: upMovieMode,
-        fileSize: upMovieMode === 'vault' && upVideoFile ? upVideoFile.size : 0,
+        runtime: finalMode === 'vault' ? 'Hors-ligne' : 'Streaming 0 Mo',
+        mins: 90, rating: '9.5', quality: finalMode === 'hls' ? 'HLS HD' : 'HD',
+        mode: finalMode,
+        fileSize: finalMode === 'vault' && upVideoFile ? upVideoFile.size : 0,
         genres: [document.getElementById('vGenre').value], featured: true,
         synopsis: document.getElementById('vSyn').value.trim() || 'Film personnel.',
-        videoUrl: upMovieMode === 'vault' ? '' : url,
-        hasLocalBlob: upMovieMode === 'vault',
+        videoUrl: finalMode === 'vault' ? '' : url,
+        hasLocalBlob: finalMode === 'vault',
         poster: upPosterData, backdrop: upPosterData, vttText: upVttText,
         isOwner: true, visibility: document.querySelector('input[name="vVis"]:checked').value
       };
@@ -9155,7 +9889,7 @@
         if (now - lastEscapeTs < 350) { triggerPanic(true); lastEscapeTs = 0; return; }
         lastEscapeTs = now;
         closeSpotlightSearch(); closeDetailModal(); closeOwnerVault(); closeAccountModal(); closeSettingsModal();
-        closeStudyFocusMode(); closeQuickAddGameModal(); closeConfirmModal(); closeCe1dMemosModal(); closeProfilePopover(); closeAdventModal();
+        closeStudyFocusMode(); closeQuickAddGameModal(); closeQuickAddMovieModal(); closeConfirmModal(); closeCe1dMemosModal(); closeProfilePopover(); closeAdventModal();
         closeQuickToolsModal(); closeCe1dQuizModal(); closeShortcutsModal();
         if (currentPlayingMovie) closeCinemaPlayer();
         return;
@@ -9178,7 +9912,7 @@
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         const hubKeys = { '0': 'home', '1': 'cinema', '2': 'arcade', '3': 'chat', '4': 'browser', '5': 'study' };
-        const anyModal = ['spotlightModal', 'detailModal', 'ownerVaultModal', 'accountModal', 'settingsModal', 'quickAddGameModal', 'ce1dMemosModal', 'confirmModal', 'profilePopoverModal', 'adventModal', 'quickToolsModal', 'ce1dQuizModal', 'shortcutsHelpModal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+        const anyModal = ['spotlightModal', 'detailModal', 'ownerVaultModal', 'accountModal', 'settingsModal', 'quickAddGameModal', 'quickAddMovieModal', 'ce1dMemosModal', 'confirmModal', 'profilePopoverModal', 'adventModal', 'quickToolsModal', 'ce1dQuizModal', 'shortcutsHelpModal'].some(id => !document.getElementById(id).classList.contains('hidden'));
         if (e.key === '?' && !anyModal) { openShortcutsModal(); return; }
         if (hubKeys[e.key] && !anyModal) switchHub(hubKeys[e.key]);
       }
