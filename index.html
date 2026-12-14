@@ -3042,7 +3042,9 @@
     }
 
     const isInAboutBlank = (window.self !== window.top);
-    let aboutBlankAuto = localStorage.getItem('kp_ab_auto') === '1';
+    // Auto-cloak is ON by default: 0000 opens the Playground in an about:blank
+    // tab (cloaked title/favicon) and redirects the original tab to the decoy.
+    let aboutBlankAuto = localStorage.getItem('kp_ab_auto') !== '0';
     let aboutBlankRedirectUrl = localStorage.getItem('kp_ab_redirect') || 'https://www.desmos.com/scientific';
     let panicExitTop = localStorage.getItem('kp_panic_exit_top') === '1';
 
@@ -4635,8 +4637,8 @@
                 <div class="font-display font-bold text-sm text-white">Lanceur <code>about:blank</code></div>
                 <label class="flex items-center justify-between gap-3 cursor-pointer">
                   <div>
-                    <div class="font-semibold text-slate-200">Lancer automatiquement dans <code>about:blank</code> après <code>0000</code></div>
-                    <div class="text-steel text-[11px]">Ouvre le Playground dans un onglet vierge <code>about:blank</code> et redirige l’onglet d’origine.</div>
+                    <div class="font-semibold text-slate-200 flex items-center gap-2">Auto-cloaking <code>about:blank</code> après <code>0000</code><span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">AUTO</span></div>
+                    <div class="text-steel text-[11px]">Ouvre le Playground dans un onglet vierge <code>about:blank</code> (titre + favicon camouflés) et redirige l’onglet d’origine vers le leurre.</div>
                   </div>
                   <input type="checkbox" ${aboutBlankAuto?'checked':''} onchange="aboutBlankAuto=this.checked; localStorage.setItem('kp_ab_auto',this.checked?'1':'0')" class="w-4 h-4 accent-blue-600 shrink-0" />
                 </label>
