@@ -7880,7 +7880,6 @@
     async function ensureUV() {
       if (uvReadyPromise) return uvReadyPromise;
       uvReadyPromise = (async () => {
-        await ensureUVCodec();
         if (proxyIsRemote()) return null; // remote origin runs its own worker
         if (!proxySupported()) throw new Error('Service Worker indisponible : ouvre le site en HTTPS ou sur localhost.');
         const reg = await navigator.serviceWorker.register(`${PROXY_CFG.assets}sw.js`, { scope: PROXY_CFG.prefix });
@@ -7904,11 +7903,15 @@
       return uvReadyPromise;
     }
 
+    // Ultraviolet's default xor codec, inlined: odd-index code units XOR 2.
+    // Encoding a URL must never depend on the 670 KB bundle being loaded first.
     function uvEncode(target) {
       const abs = normalizeProxyTarget(target);
       if (!abs) throw new Error('URL invalide.');
-      if (!self.Ultraviolet?.codec?.xor?.encode) throw new Error('Ultraviolet non chargé.');
-      return self.Ultraviolet.codec.xor.encode(abs);
+      const raw = abs.split('')
+        .map((c, i) => (i % 2 ? String.fromCharCode(2 ^ c.charCodeAt(0)) : c))
+        .join('');
+      return encodeURIComponent(raw);
     }
 
     function proxyUrlFor(target) {
