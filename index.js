@@ -55,6 +55,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// The Pages site probes /health from another origin, so allow cross-origin reads
+// on the probe and the client assets. Bare sets its own CORS on /fq/.
+app.use((req, res, next) => {
+  if (req.path === "/health" || req.path.startsWith("/assets/")) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  }
+  next();
+});
+
 // The worker scopes /a/ while living at /assets/ultra/sw.js — allow the wider scope.
 app.get("/assets/ultra/sw.js", (req, res) => {
   res.setHeader("Service-Worker-Allowed", UV_PREFIX);
