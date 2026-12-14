@@ -79,14 +79,36 @@ app.use(
 
 app.use(BARE_PATH, cors({ origin: true, credentials: true }));
 
+// Anything under /a/ that the worker did not intercept means the worker is not
+// active on this origin yet. Serve a bootstrap that registers it and reloads;
+// the reload is then captured by the worker and rewritten.
+const UV_BOOTSTRAP = `<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>...</title><meta name="robots" content="noindex">
+<style>html,body{margin:0;height:100%;background:#030408;color:#93C5FD;
+font:12px ui-monospace,monospace;display:grid;place-items:center}</style></head>
+<body><div id="s">initialisation du relais...</div>
+<script>
+(function () {
+  var s = document.getElementById("s");
+  function fail(m) { s.textContent = m; }
+  if (!("serviceWorker" in navigator)) return fail("Service Worker indisponible (HTTPS requis).");
+  navigator.serviceWorker.register("/assets/ultra/sw.js", { scope: "/a/" }).then(function (reg) {
+    if (navigator.serviceWorker.controller) return location.reload();
+    if (reg.active) { return location.reload(); }
+    var w = reg.installing || reg.waiting;
+    if (!w) return location.reload();
+    w.addEventListener("statechange", function () {
+      if (w.state === "activated") location.reload();
+      else if (w.state === "redundant") fail("Worker rejete par le navigateur.");
+    });
+  }).catch(function (e) { fail("Echec du relais : " + e.message); });
+})();
+</script></body></html>`;
+
 app.get(`${UV_PREFIX}*`, (req, res) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
-  res.send(
-    `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Proxy</title>` +
-      `<style>html,body{margin:0;height:100%;background:#030408;color:#93C5FD;font:13px ui-monospace,monospace;display:grid;place-items:center}</style>` +
-      `</head><body><div>Relais prêt. Recharge la page du site.</div></body></html>`
-  );
+  res.send(UV_BOOTSTRAP);
 });
 
 app.get("/health", (req, res) => {
