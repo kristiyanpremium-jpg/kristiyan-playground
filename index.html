@@ -942,6 +942,29 @@
       background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), rgba(56, 189, 248, 0.06)) !important;
       border: 1px solid rgba(253, 230, 138, 0.32) !important;
     }
+
+    /* ==================== ZERO-GPU-OVERHEAD GAME THEATER MODE (CHROMEBOOK 60 FPS) ==================== */
+    body.game-playing .aurora-bg,
+    body.game-playing .film-grain,
+    body.game-playing #christmasFairyGarland,
+    body.game-playing #winterSnowCanvas,
+    body.game-playing header,
+    body.game-playing #persistentAudioPill,
+    body.game-playing footer,
+    body.game-playing main > section:not(#hub-arcade),
+    body.game-playing #hub-arcade > :not(#arcadeStageModal) {
+      display: none !important;
+      animation: none !important;
+    }
+    body.game-playing #arcadeStageModal,
+    body.game-playing #arcadeStageBox {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      background: #000000 !important;
+      animation: none !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
   </style>
 </head>
 <body class="bg-obsidian text-platinum selection:bg-sapphire selection:text-white min-h-screen pb-20 md:pb-0 relative">
@@ -5595,9 +5618,10 @@
     let arcadeRecent = JSON.parse(localStorage.getItem('kp_arcade_recent_v1') || '[]');
     let arcadePlayStats = JSON.parse(localStorage.getItem('kp_arcade_stats_v1') || '{}');
     let arcadeSessionSecs = 0, arcadeSessionInt = null, arcadeMaxScale = false;
-    let arcadeTurboMode = localStorage.getItem('kp_arcade_turbo') !== null
-      ? localStorage.getItem('kp_arcade_turbo') === '1'
-      : (/CrOS/i.test(navigator.userAgent || '') || (navigator.hardwareConcurrency || 4) <= 4);
+    // 0 = Natif, 1 = Turbo 1x DPR, 2 = Ultra Boost 0.75x (max FPS on Celeron Chromebooks)
+    let arcadeTurboLevel = localStorage.getItem('kp_arcade_turbo_lvl') !== null
+      ? parseInt(localStorage.getItem('kp_arcade_turbo_lvl') || '1')
+      : ((/CrOS/i.test(navigator.userAgent || '') || (navigator.hardwareConcurrency || 4) <= 4) ? 2 : 1);
 
     // Receive Shift+X panic & live 60 FPS telemetry from Chromebook game iframes
     window.addEventListener('message', e => {
@@ -5620,17 +5644,28 @@
     function updateArcadeTurboUI() {
       const btn = document.getElementById('arcadeTurboBtn');
       if (!btn) return;
-      btn.textContent = arcadeTurboMode ? 'Turbo 60FPS : ON' : 'Turbo 60FPS : OFF';
-      btn.className = arcadeTurboMode
-        ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/30'
-        : 'btn-glass px-2.5 py-1.5 rounded-lg text-steel hover:text-white';
+      if (arcadeTurboLevel === 2) {
+        btn.textContent = 'FPS : Ultra 0.75×';
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-bold';
+      } else if (arcadeTurboLevel === 1) {
+        btn.textContent = 'FPS : Turbo 1×';
+        btn.className = 'px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200';
+      } else {
+        btn.textContent = 'FPS : Natif';
+        btn.className = 'btn-glass px-2.5 py-1.5 rounded-lg text-steel hover:text-white';
+      }
     }
 
     function toggleArcadeTurboMode() {
-      arcadeTurboMode = !arcadeTurboMode;
-      localStorage.setItem('kp_arcade_turbo', arcadeTurboMode ? '1' : '0');
+      arcadeTurboLevel = arcadeTurboLevel === 2 ? 1 : arcadeTurboLevel === 1 ? 0 : 2;
+      localStorage.setItem('kp_arcade_turbo_lvl', String(arcadeTurboLevel));
       updateArcadeTurboUI();
-      showToast(arcadeTurboMode ? 'Mode Turbo Chromebook activé (1× DPR + WebGL haute performance).' : 'Mode qualité native activé.', 'info');
+      const labels = {
+        2: 'Ultra Boost 0.75× activé (FPS maximum sur Chromebook Celeron !)',
+        1: 'Turbo 1× activé (DPR 1× + WebGL haute performance).',
+        0: 'Qualité native activée (PC puissant).'
+      };
+      showToast(labels[arcadeTurboLevel], 'info');
       if (activeArcadeGame) launchArcadeGame(activeArcadeGame.id);
     }
 
@@ -6231,6 +6266,8 @@
       if (fpsEl) fpsEl.textContent = '... FPS';
       document.getElementById('arcadeFileProtoBanner')?.classList.toggle('hidden', location.protocol !== 'file:');
       document.getElementById('arcadeStageModal').classList.remove('hidden');
+      // Zero-GPU-Overhead Theater Mode: pause all background blur/aurora/garland layers so 100% GPU goes to the game!
+      document.body.classList.add('game-playing');
       if (typeof WinterSnow !== 'undefined') WinterSnow.sync();
 
       const mount = document.getElementById('arcadeMount');
@@ -6326,7 +6363,7 @@
           const absUrl = new URL(resolved.url, window.location.href);
           isSameOrigin = absUrl.origin === window.location.origin;
           if (isSameOrigin) {
-            absUrl.searchParams.set('turbo', arcadeTurboMode ? '1' : '0');
+            absUrl.searchParams.set('turbo', String(arcadeTurboLevel));
           }
           finalUrl = absUrl.href;
           if (isSameOrigin && window.location.protocol !== 'file:') {
@@ -6357,6 +6394,15 @@
       // Never leave a lingering srcdoc attribute (which overrides src and causes a blank screen)
       ifr.removeAttribute('srcdoc');
       const isExternalUrl = !resolved.isBlob && /^https?:\/\//i.test(finalUrl) && !isSameOrigin;
+      const protoBan = document.getElementById('arcadeFileProtoBanner');
+      if (protoBan && location.protocol !== 'file:') {
+        if (isExternalUrl) {
+          protoBan.innerHTML = `<span>Jeu 3D externe : pour 60 FPS max sur Chromebook (sans couche iframe), clique sur <strong>Onglet ↗</strong> en haut à droite.</span><button onclick="openActiveGameInNewTab()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold shrink-0">Boost Onglet ↗</button>`;
+          protoBan.classList.remove('hidden');
+        } else {
+          protoBan.classList.add('hidden');
+        }
+      }
       if (isExternalUrl) {
         // Strict anti-redirect & anti-popup lock for external games (e.g. Famobi)
         ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-orientation-lock');
@@ -6411,6 +6457,7 @@
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       document.getElementById('arcadeMount').innerHTML = '';
       document.getElementById('arcadeStageModal').classList.add('hidden');
+      document.body.classList.remove('game-playing');
       if (typeof WinterSnow !== 'undefined') WinterSnow.sync();
       renderArcadeGrid();
       renderHome();

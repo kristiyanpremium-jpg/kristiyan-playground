@@ -1,4 +1,4 @@
-/* Kristiyan Playground — Chromebook 60 FPS Turbo & WebGL Compatibility Engine v2 */
+/* Kristiyan Playground — Chromebook 60 FPS Ultra-Turbo & WebGL Compatibility Engine v3 */
 (function () {
   if (window.__kpChromebookCompat) return;
   window.__kpChromebookCompat = true;
@@ -7,28 +7,32 @@
   var isChromebook = /CrOS/i.test(ua);
   var isModestHw = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
                    (navigator.deviceMemory && navigator.deviceMemory <= 4);
-  var urlTurbo = /[?&]turbo=1\b/i.test(location.search || '');
-  var urlTurboOff = /[?&]turbo=0\b/i.test(location.search || '');
-  var turboMode = urlTurbo || (!urlTurboOff && (isChromebook || isModestHw));
+  var qStr = location.search || '';
+  var turboLevel = 0; // 0 = Native, 1 = Turbo (1x DPR), 2 = Ultra Boost (0.75x Render Scale)
+  if (/[?&]turbo=2\b/i.test(qStr)) turboLevel = 2;
+  else if (/[?&]turbo=1\b/i.test(qStr)) turboLevel = 1;
+  else if (/[?&]turbo=0\b/i.test(qStr)) turboLevel = 0;
+  else if (isChromebook || isModestHw) turboLevel = 1;
 
-  // 1. Chromebook Smart DPR Cap (1x DPR in Turbo/Chromebook mode = up to 4x fewer GPU pixels -> 60 FPS!)
-  if (turboMode && window.devicePixelRatio > 1) {
+  // 1. Chromebook Smart Render-Scale DPR Cap (0.75x Ultra Boost = ~55% fewer pixels to shade on Celeron GPUs!)
+  if (turboLevel >= 1) {
+    var targetDpr = turboLevel === 2 ? 0.75 : 1;
     try {
       Object.defineProperty(window, 'devicePixelRatio', {
         configurable: true,
-        get: function () { return 1; }
+        get: function () { return targetDpr; }
       });
     } catch (e) {}
   }
 
-  // 2. WebGL High-Performance Context Booster (disables expensive MSAA on weak ChromeOS GPUs in Turbo mode)
+  // 2. WebGL High-Performance Context Booster (disables expensive MSAA & enables low-latency desynchronized swapchain)
   try {
     var _origGetContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, attrs) {
       if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
         var opts = Object.assign({}, attrs || {});
         opts.powerPreference = 'high-performance';
-        if (turboMode) {
+        if (turboLevel >= 1) {
           opts.antialias = false;
           opts.desynchronized = true;
           if (opts.preserveDrawingBuffer === undefined) opts.preserveDrawingBuffer = false;
@@ -50,7 +54,7 @@
     try { return _origAlert.call(window, msg); } catch (e) {}
   };
 
-  // 4. Resilient no-op Ad / Game SDK shims so games never freeze waiting on blocked ad networks
+  // 4. Resilient no-op Ad / Game SDK shims so games never stall on blocked ad networks
   if (!window.PokiSDK) {
     window.PokiSDK = {
       init: function () { return Promise.resolve(); },
@@ -139,13 +143,13 @@
       var fps = Math.min(144, Math.round((fpsFrames * 1000) / (now - fpsLast)));
       fpsFrames = 0;
       fpsLast = now;
-      try { window.parent.postMessage({ type: 'kp-fps', fps: fps, turbo: turboMode }, '*'); } catch (e) {}
+      try { window.parent.postMessage({ type: 'kp-fps', fps: fps, turboLevel: turboLevel }, '*'); } catch (e) {}
     }
     requestAnimationFrame(tickFps);
   }
   if (window.self !== window.top) requestAnimationFrame(tickFps);
 
-  // 8. Chromebook 1366x768 responsive scaling & hide Unity mobile warning banners
+  // 8. Chromebook 1366x768 responsive scaling + Ultra Boost canvas cap
   function fitChromebookViewport() {
     try {
       var styleId = 'kp-cb-viewport-style';
