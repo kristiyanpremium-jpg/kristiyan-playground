@@ -7810,9 +7810,15 @@
       return /\.github\.io$/i.test(window.location.hostname) || window.location.protocol === 'file:';
     }
 
+    // Hosted relay. Used automatically when the site is served statically
+    // (GitHub Pages / file:) and no origin was saved in the panel.
+    const DEFAULT_PROXY_ORIGIN = 'https://kristiyan-playground-production.up.railway.app';
+
     function proxyOriginBase() {
       const configured = String(proxyOrigin || '').trim().replace(/\/+$/, '');
-      return /^https?:\/\//i.test(configured) ? configured : window.location.origin;
+      if (/^https?:\/\//i.test(configured)) return configured;
+      if (!configured && isStaticHost()) return DEFAULT_PROXY_ORIGIN;
+      return window.location.origin;
     }
 
     function proxyIsRemote() {
