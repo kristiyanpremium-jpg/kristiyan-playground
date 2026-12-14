@@ -3,8 +3,9 @@ self.__uv$config = {
   bare: "/fq/",
   encodeUrl: Ultraviolet.codec.xor.encode,
   decodeUrl: Ultraviolet.codec.xor.decode,
-  handler: "/assets/ultra/handler.js?v=9-30-2024",
-  bundle: "/assets/ultra/bundle.js?v=9-30-2024",
-  config: "/assets/ultra/config.js?v=9-30-2024",
-  sw: "/assets/ultra/sw.js?v=9-30-2024",
+  handler: "/assets/ultra/handler.js",
+  client: "/assets/ultra/client.js",
+  bundle: "/assets/ultra/bundle.js",
+  config: "/assets/ultra/config.js",
+  sw: "/assets/ultra/sw.js",
 };
