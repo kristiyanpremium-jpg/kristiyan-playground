@@ -694,10 +694,10 @@
         padding-bottom: 0.55rem !important;
       }
       /* Full-bleed mobile modals with scrollable tabs */
-      #accountModal, #settingsModal, #ownerVaultModal, #quickAddGameModal, #ce1dMemosModal, #detailModal, #adventModal {
+      #accountModal, #settingsModal, #ownerVaultModal, #quickAddGameModal, #ce1dMemosModal, #detailModal, #adventModal, #quickToolsModal, #ce1dQuizModal, #shortcutsHelpModal {
         padding: 0.5rem !important;
       }
-      #accountModal > div, #settingsModal > div, #ownerVaultModal > div, #quickAddGameModal > div, #ce1dMemosModal > div, #adventModal > div {
+      #accountModal > div, #settingsModal > div, #ownerVaultModal > div, #quickAddGameModal > div, #ce1dMemosModal > div, #adventModal > div, #quickToolsModal > div, #ce1dQuizModal > div, #shortcutsHelpModal > div {
         margin-top: 0.25rem !important;
         margin-bottom: 0.5rem !important;
         max-height: calc(100dvh - 1rem);
@@ -737,7 +737,27 @@
     }
     body.theme-winter:not(.stealth-active) .nav-bar-glass,
     body.theme-winter:not(.stealth-active) .glass-card {
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.24), 0 20px 44px -18px rgba(0, 0, 0, 0.78);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 20px 44px -18px rgba(0, 0, 0, 0.78);
+    }
+    body.theme-winter:not(.stealth-active):not(.perf-lite) header .nav-bar-glass {
+      position: relative;
+    }
+    body.theme-winter:not(.stealth-active):not(.perf-lite) header .nav-bar-glass::after {
+      content: '';
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 0;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent 0%, rgba(186,230,253,0.75) 22%, rgba(253,230,138,0.85) 50%, rgba(186,230,253,0.75) 78%, transparent 100%);
+      opacity: 0.75;
+    }
+    body.theme-winter:not(.stealth-active) .hero-greeting-grad {
+      background: linear-gradient(100deg, #F8FAFC 0%, #BAE6FD 48%, #FDE68A 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     body.theme-winter:not(.stealth-active) #navPolarStar {
       display: inline-flex !important;
@@ -1121,8 +1141,9 @@
         <button onclick="toggleQuickAmbient('brown')" id="pillBtnBrown" class="btn-glass py-1.5 rounded-lg text-slate-200">Pluie</button>
         <button onclick="toggleQuickAmbient('alpha')" id="pillBtnAlpha" class="btn-glass py-1.5 rounded-lg text-slate-200">Alpha</button>
         <button onclick="toggleQuickAmbient('drone')" id="pillBtnDrone" class="btn-glass py-1.5 rounded-lg text-slate-200">Space</button>
-        <button onclick="toggleQuickAmbient('fire')" id="pillBtnFire" class="btn-glass py-1.5 rounded-lg text-amber-200 col-span-1">Cheminée</button>
-        <button onclick="toggleQuickAmbient('winter')" id="pillBtnWinter" class="btn-glass py-1.5 rounded-lg text-sky-200 col-span-2">Nuit d'Hiver</button>
+        <button onclick="toggleQuickAmbient('fire')" id="pillBtnFire" class="btn-glass py-1.5 rounded-lg text-amber-200">Cheminée</button>
+        <button onclick="toggleQuickAmbient('winter')" id="pillBtnWinter" class="btn-glass py-1.5 rounded-lg text-sky-200">Nuit Hiver</button>
+        <button onclick="toggleQuickAmbient('carols')" id="pillBtnCarols" class="btn-glass py-1.5 rounded-lg text-[#FDE68A]">Boîte Noël</button>
       </div>
       <div class="pt-2 border-t border-white/10 space-y-2">
         <div class="flex items-center justify-between">
@@ -1404,6 +1425,7 @@
               <button type="button" onclick="attachCe1dFormulaToChat()" class="btn-glass px-2.5 py-1 rounded-lg text-sapphire-ice hover:text-white">+ Formule CE1D</button>
               <button type="button" onclick="attachScoreToChat()" class="btn-glass px-2.5 py-1 rounded-lg text-slate-200 hover:text-white">+ Partager Progression</button>
               <button type="button" onclick="createQuickPollPrompt()" class="btn-glass px-2.5 py-1 rounded-lg text-slate-200 hover:text-white">+ Sondage rapide</button>
+              <button type="button" onclick="sendFestiveChatWish()" class="btn-glass px-2.5 py-1 rounded-lg text-[#FDE68A] hover:text-white border border-[#FDE68A]/25">+ Vœux Noël</button>
             </div>
             <form onsubmit="handleChatSend(event)" class="flex items-center gap-2">
               <input id="chatMessageInput" autocomplete="off" placeholder="Écrire un message dans #général..." class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian/75 border border-white/10 focus:border-sapphire-ice/45 text-sm text-white placeholder-steel/60 focus:outline-none" />
@@ -1722,6 +1744,9 @@
           <span id="footerVaultUsage">Coffre IndexedDB : 0.00 Go / 10 Go</span>
         </div>
         <div class="flex flex-wrap items-center gap-4">
+          <button id="footerPerfBtn" onclick="cyclePerfModeQuick()" title="Changer le profil de performance Chromebook (Auto / Lite / Ultra)" class="hover:text-white transition-colors text-emerald-300">Perf : Auto</button>
+          <button id="footerSnowBtn" onclick="toggleWinterSnow(!winterSnowEnabled)" title="Activer / couper les flocons de neige" class="hover:text-[#FDE68A] transition-colors text-sky-200">Neige</button>
+          <button onclick="openShortcutsModal()" class="hover:text-white transition-colors">Raccourcis (?)</button>
           <button onclick="replayIntro()" class="hover:text-white transition-colors">Intro</button>
           <button id="footerIntroMode" onclick="cycleIntroMode()" class="hover:text-white transition-colors">Intro : Complète</button>
           <button onclick="openSettingsModal('backup')" class="hover:text-sapphire-ice transition-colors">Backup</button>
@@ -2594,6 +2619,7 @@
               this.detectedReason = `Auto-FPS (${fps} FPS)`;
               document.body.classList.add('perf-lite');
               document.body.classList.remove('perf-ultra');
+              updateFooterPerfAndSnowUI();
             }
             return;
           }
@@ -2603,8 +2629,29 @@
       }
     };
 
+    function updateFooterPerfAndSnowUI() {
+      const pb = document.getElementById('footerPerfBtn');
+      if (pb) {
+        const eff = PerfManager.effective === 'lite' ? 'Lite' : 'Ultra';
+        pb.textContent = PerfManager.mode === 'auto' ? `Perf : Auto (${eff})` : `Perf : ${eff}`;
+      }
+      const sb = document.getElementById('footerSnowBtn');
+      if (sb) {
+        sb.classList.toggle('hidden', !winterMode);
+        sb.textContent = winterSnowEnabled ? 'Neige : ON' : 'Neige : OFF';
+      }
+    }
+
+    function cyclePerfModeQuick() {
+      const next = PerfManager.mode === 'auto' ? 'lite' : PerfManager.mode === 'lite' ? 'ultra' : 'auto';
+      PerfManager.apply(next);
+      updateFooterPerfAndSnowUI();
+      showToast(next === 'auto' ? `Performance : Auto (${PerfManager.effective.toUpperCase()})` : `Performance : ${next.toUpperCase()} activé`, 'info');
+    }
+
     function setPerfMode(mode) {
       PerfManager.apply(mode);
+      updateFooterPerfAndSnowUI();
       renderSettingsModal();
       showToast(mode === 'auto' ? `Mode Performance : Auto (${PerfManager.effective.toUpperCase()})` : `Mode Performance : ${mode.toUpperCase()} activé`);
     }
@@ -2655,10 +2702,13 @@
       const now = new Date();
       let yr = now.getFullYear();
       const dec25 = new Date(yr, 11, 25, 0, 0, 0);
-      if (now.getMonth() === 11 && now.getDate() === 25) return { days: 0, text: 'Joyeux Noël !' };
+      if (now.getMonth() === 11 && now.getDate() === 25) return { days: 0, hours: 0, mins: 0, text: 'Joyeux Noël !', detailed: 'C’est Noël aujourd’hui !' };
       const target = now > dec25 ? new Date(yr + 1, 11, 25, 0, 0, 0) : dec25;
-      const days = Math.ceil((target - now) / 86400000);
-      return { days, text: `Noël dans J-${days}` };
+      const diffMs = Math.max(0, target - now);
+      const days = Math.floor(diffMs / 86400000);
+      const hours = Math.floor((diffMs % 86400000) / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      return { days, hours, mins, text: `Noël dans J-${days}`, detailed: `${days}j ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m` };
     }
 
     function isWinterRewardUnlocked(dayNum) {
@@ -2679,6 +2729,7 @@
       localStorage.setItem('kp_winter_mode', winterMode ? '1' : '0');
       document.body.classList.toggle('theme-winter', winterMode);
       WinterSnow.sync();
+      updateFooterPerfAndSnowUI();
       if (typeof renderHome === 'function') renderHome();
       if (typeof renderChatHub === 'function' && activeHub === 'chat') renderChatHub();
       if (!silent) showToast(winterMode ? 'Winter Luxury Edition activée.' : 'Thème Obsidian classique rétabli.', 'info');
@@ -2688,7 +2739,13 @@
       winterSnowEnabled = Boolean(enabled);
       localStorage.setItem('kp_winter_snow', winterSnowEnabled ? '1' : '0');
       WinterSnow.sync();
+      updateFooterPerfAndSnowUI();
+      if (typeof renderHome === 'function' && activeHub === 'home') renderHome();
       showToast(winterSnowEnabled ? 'Flocons de neige activés.' : 'Flocons de neige désactivés.', 'info');
+    }
+
+    function toggleWinterSnow(enabled) {
+      setWinterSnowEnabled(typeof enabled === 'boolean' ? enabled : !winterSnowEnabled);
     }
 
     function syncStealthBodyClass() {
@@ -2795,6 +2852,7 @@
         ctx.clearRect(0, 0, w, h);
 
         if (winterSnowEnabled) {
+          const ultra = !PerfManager.isLite() && w > 768;
           for (let i = 0; i < this.flakes.length; i++) {
             const f = this.flakes[i];
             f.y += f.vy;
@@ -2802,6 +2860,12 @@
             if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
             if (f.x > w + 6) f.x = -6;
             if (f.x < -6) f.x = w + 6;
+            if (ultra && f.r > 2.3) {
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
+              ctx.fillStyle = f.gold ? `rgba(253, 230, 138, ${f.alpha * 0.16})` : `rgba(186, 230, 253, ${f.alpha * 0.14})`;
+              ctx.fill();
+            }
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
             ctx.fillStyle = f.gold ? `rgba(253, 230, 138, ${f.alpha})` : `rgba(224, 242, 254, ${f.alpha})`;
@@ -4581,38 +4645,48 @@
           <div class="flex justify-between font-mono text-[10px] text-steel"><span>Expérience</span><span>${lvl.inLevel} / 100 XP</span></div>
           <div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400" style="width:${lvl.inLevel}%"></div></div>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
             <div class="font-mono text-[9px] text-steel uppercase">Focus</div>
-            <div class="font-mono font-semibold text-white mt-0.5">${studyStreak.totalFocusMins || 0} min</div>
+            <div class="font-mono font-semibold text-white mt-0.5">${studyStreak.totalFocusMins || 0}m</div>
           </div>
-          <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+          <div class="px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
             <div class="font-mono text-[9px] text-steel uppercase">Série</div>
-            <div class="font-mono font-semibold text-sapphire-ice mt-0.5">${studyStreak.count || 0} jour(s)</div>
+            <div class="font-mono font-semibold text-sapphire-ice mt-0.5">${studyStreak.count || 0}j</div>
+          </div>
+          <div class="px-2.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+            <div class="font-mono text-[9px] text-steel uppercase">Parties</div>
+            <div class="font-mono font-semibold text-emerald-300 mt-0.5">${typeof arcadePlayStats !== 'undefined' ? Object.values(arcadePlayStats).reduce((s, x) => s + (x?.plays || 0), 0) : 0}</div>
           </div>
         </div>`;
 
-      // Winter Luxury Advent Calendar Card
+      // Winter Luxury Advent Calendar & Noel Live Card
       const winterCard = document.getElementById('homeWinterCard');
       if (winterCard) {
         if (winterMode) {
           const cd = getChristmasCountdown();
+          const availToday = ADVENT_REWARDS.filter(r => canOpenAdventDay(r.day) && !adventClaimed.includes(r.day)).length;
           winterCard.classList.remove('hidden');
           winterCard.innerHTML = `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-200/25 flex items-center justify-center text-[#FDE68A] shrink-0">${ICO.gift}</div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/20 to-amber-500/15 border border-[#FDE68A]/30 flex items-center justify-center text-[#FDE68A] shrink-0">${ICO.gift}</div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
-                    <span class="text-[#FDE68A]">Winter Luxury Edition</span>
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
+                    <span class="text-[#FDE68A] font-semibold">Winter Luxury Edition</span>
                     <span class="opacity-40">•</span>
-                    <span class="text-sky-200">${escapeHTML(cd.text)}</span>
+                    <span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-300/25 text-sky-200 tabular-nums">${escapeHTML(cd.detailed || cd.text)}</span>
+                    ${availToday > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-[#FDE68A]/40 text-[#FDE68A]">${availToday} cadeau${availToday > 1 ? 'x' : ''} prêt${availToday > 1 ? 's' : ''}</span>` : ''}
                   </div>
-                  <div class="font-display font-bold text-base text-white mt-0.5">Calendrier de l'Avent (${adventClaimed.length} / 25 cases ouvertes)</div>
-                  <div class="text-xs text-steel truncate">Débloque des bonus XP, 4 cadres d'avatar Hiver, 3 bannières et le Grand Cadeau du 25 décembre.</div>
+                  <div class="font-display font-bold text-base text-white mt-1">Calendrier de l'Avent (${adventClaimed.length} / 25 cases ouvertes)</div>
+                  <div class="text-xs text-steel truncate">Débloque des bonus XP, 4 cadres Hiver, 3 bannières et le Grand Cadeau du 25 décembre.</div>
                 </div>
               </div>
-              <button onclick="openAdventModal()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-semibold text-white inline-flex items-center justify-center gap-2 shrink-0">${ICO.sparkle}<span>Ouvrir l'Avent</span></button>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="WinterSnow.triggerBurst(3000)" class="btn-glass px-3.5 py-2.5 rounded-xl text-xs font-medium text-sky-200 hover:text-white">Rafale Neige</button>
+                <button onclick="toggleWinterNoelAmbience()" class="btn-glass px-3.5 py-2.5 rounded-xl text-xs font-medium text-[#FDE68A] hover:text-white">Ambiance Noël</button>
+                <button onclick="openAdventModal()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-semibold text-white inline-flex items-center justify-center gap-2">${ICO.sparkle}<span>Ouvrir l'Avent</span></button>
+              </div>
             </div>`;
         } else {
           winterCard.classList.add('hidden');
@@ -7270,8 +7344,8 @@
     function openStudyFocusMode() { const ov = document.getElementById('studyFocusOverlay'); ov.classList.remove('hidden'); updatePomoUI(); ov.requestFullscreen?.().catch(() => {}); }
     function closeStudyFocusMode() { document.getElementById('studyFocusOverlay').classList.add('hidden'); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); }
 
-    let ambCtx = null, ambGains = {}, ambLevels = { brown: 0, alpha: 0, drone: 0, fire: 0, winter: 0 };
-    let localAudioUrl = null, ambWinterChimeTimer = null, ambFireCrackleTimer = null;
+    let ambCtx = null, ambGains = {}, ambLevels = { brown: 0, alpha: 0, drone: 0, fire: 0, winter: 0, carols: 0 };
+    let localAudioUrl = null, ambWinterChimeTimer = null, ambFireCrackleTimer = null, ambCarolsTimer = null, ambCarolsStep = 0;
 
     function initAmbientAudio() {
       if (ambCtx) return;
@@ -7338,6 +7412,53 @@
         osc.connect(ng).connect(ambCtx.destination);
         osc.start(t); osc.stop(t + 2.5);
       }, 2800);
+
+      // 6. Boîte à Musique d'Hiver / Noël (gentle celesta bell melody, 100% Web Audio)
+      const carolMelody = [
+        659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
+        659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+        698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
+        659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+      ];
+      ambCarolsTimer = setInterval(() => {
+        if (!ambCtx || ambLevels.carols <= 0 || ambCtx.state !== 'running') return;
+        const freq = carolMelody[ambCarolsStep % carolMelody.length];
+        ambCarolsStep++;
+        if (!freq) return;
+        const t = ambCtx.currentTime;
+        const osc = ambCtx.createOscillator(), over = ambCtx.createOscillator(), ng = ambCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+        over.type = 'triangle'; over.frequency.setValueAtTime(freq * 2, t);
+        const overG = ambCtx.createGain(); overG.gain.value = 0.14;
+        const peak = (ambLevels.carols / 100) * 0.06;
+        ng.gain.setValueAtTime(0.0001, t);
+        ng.gain.linearRampToValueAtTime(peak, t + 0.018);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+        osc.connect(ng); over.connect(overG).connect(ng); ng.connect(ambCtx.destination);
+        osc.start(t); over.start(t); osc.stop(t + 1.2); over.stop(t + 1.2);
+      }, 420);
+    }
+
+    function toggleWinterNoelAmbience() {
+      const active = ambLevels.fire > 0 || ambLevels.carols > 0;
+      if (active) {
+        setAmbientVolume('fire', 0);
+        setAmbientVolume('carols', 0);
+        showToast('Ambiance Noël coupée.', 'info');
+      } else {
+        setAmbientVolume('fire', 42);
+        setAmbientVolume('carols', 45);
+        WinterSnow.triggerBurst(2500);
+        showToast('Ambiance Noël activée (Cheminée + Boîte à Musique).');
+      }
+    }
+
+    async function sendFestiveChatWish() {
+      const inp = document.getElementById('chatMessageInput');
+      if (inp) {
+        inp.value = 'Joyeux Noël à toute la classe ! /neige';
+        await handleChatSend({ preventDefault() {} });
+      }
     }
 
     function setAmbientVolume(type, val) {
@@ -7353,7 +7474,7 @@
     }
 
     function muteAllAmbient() {
-      ['brown', 'alpha', 'drone', 'fire', 'winter'].forEach(t => {
+      ['brown', 'alpha', 'drone', 'fire', 'winter', 'carols'].forEach(t => {
         ambLevels[t] = 0;
         if (ambGains[t]) ambGains[t].gain.value = 0;
       });
@@ -7406,13 +7527,14 @@
       if (ambLevels.drone > 0) activeNames.push('Space');
       if (ambLevels.fire > 0) activeNames.push('Cheminée');
       if (ambLevels.winter > 0) activeNames.push('Hiver');
+      if (ambLevels.carols > 0) activeNames.push('Noël');
       const playingFile = audioEl && !audioEl.paused && Boolean(audioEl.src);
       if (playingFile) activeNames.push('Audio');
 
-      ['brown', 'alpha', 'drone', 'fire', 'winter'].forEach(t => {
+      ['brown', 'alpha', 'drone', 'fire', 'winter', 'carols'].forEach(t => {
         const cap = t[0].toUpperCase() + t.slice(1);
         const btn = document.getElementById(`pillBtn${cap}`);
-        if (btn) btn.className = `${ambLevels[t] > 0 ? 'nav-pill-active text-white' : 'btn-glass text-slate-200'} py-1.5 rounded-lg${t === 'winter' ? ' col-span-2' : ''}`;
+        if (btn) btn.className = `${ambLevels[t] > 0 ? 'nav-pill-active text-white' : 'btn-glass text-slate-200'} py-1.5 rounded-lg`;
       });
       if (dot) dot.className = activeNames.length ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]' : 'w-2 h-2 rounded-full bg-steel/60';
       if (lbl) lbl.textContent = activeNames.length ? activeNames.join(' + ') : 'Ambiance';
@@ -9105,6 +9227,7 @@
       updateLofiPillUI();
       updateCloudStatusUI();
       updateAboutBlankButtonsUI();
+      updateFooterPerfAndSnowUI();
       PerfManager.startFpsProbe();
 
       setInterval(updateHomeClock, 15000);
