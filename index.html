@@ -1053,6 +1053,10 @@
           <kbd class="hidden xl:inline font-mono text-[10px] text-steel/80">⌘K</kbd>
         </button>
 
+        <button onclick="openQuickToolsModal('units')" title="Boîte à Outils Chromebook (Convertisseur, Chrono, Compteur)" class="hidden sm:flex w-9 h-9 rounded-xl btn-glass items-center justify-center text-steel hover:text-sapphire-ice">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </button>
+
         <button id="headerAccountBtn" onclick="handleHeaderProfileClick()" class="h-9 px-2.5 sm:px-3 rounded-xl btn-glass flex items-center gap-2 text-xs">
           <span id="headerAvatar" class="w-5 h-5 rounded-md overflow-hidden bg-white/10 text-sapphire-ice flex items-center justify-center font-mono font-bold text-[10px] shrink-0"></span>
           <span id="headerUsername" class="hidden sm:inline font-medium text-white max-w-[92px] truncate">Connexion</span>
@@ -1178,6 +1182,9 @@
         <!-- Daily CE1D Express Challenge Card -->
         <div id="homeDailyChallenge" class="glass-card spotlight-card rounded-2xl p-5"></div>
 
+        <!-- Live Class XP & Streak Leaderboard Card -->
+        <div id="homeLeaderboardCard" class="glass-card spotlight-card rounded-2xl p-5"></div>
+
         <!-- 5 Clean Hub Cards -->
         <div id="homeHubTiles" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
       </div>
@@ -1257,19 +1264,34 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Arcade HTML5</h1>
-          <div class="font-mono text-[11px] text-steel tracking-[0.16em] uppercase mt-1">VOS JEUX HTML5 PERSONNELS • 60FPS • PLEIN ÉCRAN NATIF</div>
+          <div class="font-mono text-[11px] text-steel tracking-[0.16em] uppercase mt-1 flex flex-wrap items-center gap-2">
+            <span>ARCADE HTML5 CHROMEBOOK • 60FPS • PLEIN ÉCRAN NATIF</span>
+            <span id="arcadeCountBadge" class="px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-sapphire-ice">0 jeux</span>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="glass-card rounded-xl px-3.5 py-2 flex items-center gap-2 w-full sm:w-64">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="glass-card rounded-xl px-3.5 py-2 flex items-center gap-2 w-full sm:w-56">
             <svg class="w-3.5 h-3.5 text-steel shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="arcadeSearchInput" oninput="arcadeSearch=this.value; renderArcadeGrid()" placeholder="Rechercher un jeu..." class="bg-transparent text-xs text-white placeholder-steel/70 focus:outline-none w-full" />
           </div>
+          <select id="arcadeSortSelect" onchange="arcadeSort=this.value; renderArcadeGrid()" class="h-9 px-3 rounded-xl bg-obsidian/80 border border-white/10 font-mono text-[11px] text-slate-200 focus:outline-none">
+            <option value="favs">Tri : Favoris</option>
+            <option value="az">Tri : A → Z</option>
+            <option value="played">Tri : Plus joués</option>
+          </select>
+          <button onclick="launchRandomArcadeGame()" title="Lancer un jeu surprise au hasard" class="btn-glass px-3.5 py-2 rounded-xl text-xs font-semibold text-sapphire-ice hover:text-white flex items-center gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>Jeu Aléatoire</span>
+          </button>
           <button onclick="openQuickAddGameModal()" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            <span>Ajouter un jeu HTML5</span>
+            <span>Ajouter un jeu</span>
           </button>
         </div>
       </div>
+
+      <!-- Recently Played Quick Resume Strip -->
+      <div id="arcadeRecentStrip" class="hidden space-y-2.5"></div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div id="arcadeCategoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -1279,19 +1301,22 @@
       <div id="arcadeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
 
       <!-- Active HTML5 Game Theater Modal -->
-      <div id="arcadeStageModal" class="hidden fixed inset-0 z-50 bg-obsidian/96 backdrop-blur-2xl flex flex-col items-center justify-center p-2 sm:p-5">
-        <div id="arcadeStageBox" class="w-full max-w-6xl h-[88vh] glass-modal rounded-2xl overflow-hidden flex flex-col">
-          <div class="px-4 sm:px-6 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-[#050711]">
-            <div class="flex items-center gap-3">
-              <button onclick="closeArcadeGame()" class="btn-glass px-3 py-1.5 rounded-lg text-xs font-medium text-steel hover:text-white flex items-center gap-1.5">
+      <div id="arcadeStageModal" class="hidden fixed inset-0 z-50 bg-obsidian/96 backdrop-blur-2xl flex flex-col items-center justify-center p-2 sm:p-4">
+        <div id="arcadeStageBox" class="w-full max-w-6xl h-[90dvh] glass-modal rounded-2xl overflow-hidden flex flex-col transition-all">
+          <div class="px-3.5 sm:px-5 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-[#050711]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button onclick="closeArcadeGame()" class="btn-glass px-3 py-1.5 rounded-lg text-xs font-medium text-steel hover:text-white flex items-center gap-1.5 shrink-0">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m15 18-6-6 6-6"/></svg>
                 <span>Retour</span>
               </button>
-              <h2 id="arcadeGameTitle" class="font-display font-bold text-base sm:text-lg text-white">Jeu HTML5</h2>
+              <h2 id="arcadeGameTitle" class="font-display font-bold text-sm sm:text-base text-white truncate">Jeu HTML5</h2>
+              <span id="arcadeSessionTimer" class="hidden sm:inline-block font-mono text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-sapphire-ice tabular-nums shrink-0">00:00</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+              <button id="arcadeStageFavBtn" onclick="toggleActiveGameFav()" title="Épingler en favori" class="btn-glass px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-amber-300">Favori</button>
+              <button id="arcadeScaleBtn" onclick="toggleArcadeScaleMode()" title="Basculer taille fenêtre Chromebook (Large / Max)" class="hidden sm:inline-flex btn-glass px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-white">Écran Max</button>
               <button onclick="restartCurrentGame()" class="btn-glass px-3 py-1.5 rounded-lg text-slate-200 hover:text-white">Recharger</button>
-              <button onclick="openActiveGameInNewTab()" title="Ouvrir le jeu dans un onglet dédié (meilleures performances WebGL)" class="btn-glass px-3 py-1.5 rounded-lg text-sapphire-ice hover:text-white">Ouvrir en onglet dédié ↗</button>
+              <button onclick="openActiveGameInNewTab()" title="Ouvrir le jeu dans un onglet dédié (meilleures performances WebGL)" class="btn-glass px-3 py-1.5 rounded-lg text-sapphire-ice hover:text-white">Onglet ↗</button>
               <button onclick="toggleArcadeFullscreen()" title="Plein écran natif" class="btn-primary px-3.5 py-1.5 rounded-lg text-white font-semibold flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                 <span>Plein Écran</span>
@@ -1456,6 +1481,10 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button onclick="openCe1dQuizModal()" class="btn-glass px-4 py-2.5 rounded-xl text-xs font-semibold text-emerald-300 hover:text-white flex items-center gap-2 border border-emerald-400/25">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Quiz Chrono CE1D</span>
+          </button>
           <button onclick="openCe1dMemosModal()" class="btn-glass px-4 py-2.5 rounded-xl text-xs font-semibold text-white flex items-center gap-2">
             <svg class="w-4 h-4 text-sapphire-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span>Mémos &amp; Formules CE1D</span>
@@ -1800,6 +1829,55 @@
         <button onclick="closeCe1dMemosModal()" class="w-8 h-8 rounded-lg btn-glass text-steel hover:text-white flex items-center justify-center">✕</button>
       </div>
       <div id="ce1dMemosBody" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7B. CHROMEBOOK QUICK TOOLS MODAL ==================== -->
+  <div id="quickToolsModal" class="fixed inset-0 z-[72] hidden bg-obsidian/90 backdrop-blur-2xl overflow-y-auto p-3 sm:p-6" onclick="if(event.target===this) closeQuickToolsModal()">
+    <div class="max-w-3xl mx-auto my-4 glass-modal rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white">Boîte à Outils Chromebook</h3>
+          <div class="font-mono text-[10px] text-steel uppercase">CONVERTISSEUR CE1D • COMPTEUR MOTS • CHRONOMÈTRE • TIRAGE</div>
+        </div>
+        <button onclick="closeQuickToolsModal()" class="w-8 h-8 rounded-lg btn-glass text-steel hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-5 pt-4 flex flex-wrap gap-2 border-b border-white/10 pb-3 text-xs" id="quickToolsTabs"></div>
+      <div id="quickToolsBody" class="p-5 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7C. CE1D TIMED QUIZ MODAL ==================== -->
+  <div id="ce1dQuizModal" class="fixed inset-0 z-[72] hidden bg-obsidian/92 backdrop-blur-2xl overflow-y-auto p-3 sm:p-6" onclick="if(event.target===this) closeCe1dQuizModal()">
+    <div class="max-w-2xl mx-auto my-6 glass-modal rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-bold text-base sm:text-lg text-white">Quiz Chronométré <span class="notranslate">CE1D</span></h3>
+          <div class="font-mono text-[10px] text-emerald-300 uppercase">10 QUESTIONS • +15 XP PAR BONNE RÉPONSE</div>
+        </div>
+        <button onclick="closeCe1dQuizModal()" class="w-8 h-8 rounded-lg btn-glass text-steel hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div id="ce1dQuizBody" class="p-5 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7D. GLOBAL KEYBOARD SHORTCUTS MODAL ==================== -->
+  <div id="shortcutsHelpModal" class="fixed inset-0 z-[78] hidden bg-obsidian/90 backdrop-blur-2xl flex items-center justify-center p-4" onclick="if(event.target===this) closeShortcutsModal()">
+    <div class="max-w-lg w-full glass-modal rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-white">Raccourcis Clavier Chromebook</h3>
+        <button onclick="closeShortcutsModal()" class="w-8 h-8 rounded-lg btn-glass text-steel hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs text-slate-200">
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Palette / Recherche</span><kbd class="text-sapphire-ice">Ctrl + K</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Panique Instantanée</span><kbd class="text-rose-300">Shift + X</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Façade Mes Cours</span><kbd class="text-emerald-300">Alt + K</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Developer Studio</span><kbd class="text-cyan-300">Ctrl+Shift+K</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Navigation Hubs</span><kbd class="text-sapphire-ice">Touches 0 – 5</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Double Panique</span><kbd class="text-rose-300">2× Échap</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Aide Raccourcis</span><kbd class="text-sapphire-ice">?</kbd></div>
+        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-white/10 flex justify-between"><span>Code Calculatrice</span><kbd class="text-sapphire-ice">0000</kbd></div>
+      </div>
     </div>
   </div>
 
@@ -4563,6 +4641,53 @@
           </div>
         </div>`;
 
+      // Live Class XP & Streak Leaderboard Card
+      const lbEl = document.getElementById('homeLeaderboardCard');
+      if (lbEl) {
+        const poolMap = new Map();
+        (cloudMembersCache || []).forEach(m => {
+          if (m && !m.isBanned) poolMap.set(m.username, m);
+        });
+        if (currentUser) {
+          poolMap.set(currentUser.username, {
+            ...currentUser,
+            xp: xpState.xp || 0,
+            streak: studyStreak.count || 0,
+            level: getLevelInfo().level
+          });
+        }
+        const ranked = Array.from(poolMap.values()).sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 6);
+        lbEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/[0.07] text-sapphire-ice">Classement XP</span>
+              <span class="font-display font-bold text-sm text-white">Top Classe &amp; Streaks</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openCe1dQuizModal()" class="btn-glass px-3 py-1 rounded-lg font-mono text-[10px] text-emerald-300 hover:text-white">+ Gagner XP (Quiz CE1D)</button>
+              <button onclick="openQuickToolsModal('units')" class="btn-glass px-3 py-1 rounded-lg font-mono text-[10px] text-sapphire-ice hover:text-white">Outils Chromebook</button>
+            </div>
+          </div>
+          ${ranked.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${ranked.map((m, idx) => {
+                const rankColor = idx === 0 ? 'text-amber-300 border-amber-300/35 bg-amber-500/10' : idx === 1 ? 'text-slate-200 border-white/20 bg-white/[0.06]' : idx === 2 ? 'text-orange-300 border-orange-300/30 bg-orange-500/10' : 'text-steel border-white/10 bg-white/[0.03]';
+                const badge = m.role === 'dev' ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-[9px] font-mono text-cyan-200">DEV</span>' : (m.isPremium ? '<span class="pro-badge px-1.5 py-0.5 rounded text-[9px] font-mono notranslate">PRO</span>' : '');
+                return `
+                  <button onclick="openProfilePopover('${escapeHTML(m.username)}')" class="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-sapphire-ice/35 flex items-center justify-between gap-2.5 text-left transition-all">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-7 h-7 rounded-lg border font-mono text-xs font-bold flex items-center justify-center shrink-0 ${rankColor}">#${idx + 1}</span>
+                      <div class="min-w-0">
+                        <div class="font-display font-semibold text-xs text-white truncate flex items-center gap-1.5">${escapeHTML(m.displayName || m.username)} ${badge}</div>
+                        <div class="font-mono text-[10px] text-steel">Niv.${1 + Math.floor((m.xp || 0) / 100)} • Série ${m.streak || 0}j</div>
+                      </div>
+                    </div>
+                    <span class="font-mono text-xs font-bold text-sapphire-ice shrink-0">${m.xp || 0} XP</span>
+                  </button>`;
+              }).join('')}
+            </div>` : '<div class="text-xs text-steel">Connecte-toi pour apparaître dans le classement XP de la classe.</div>'}`;
+      }
+
       // 5 Hub Tiles
       const tiles = [
         { id:'cinema',  title:'Cinéma',     sub:`Stream & Local • ${visMovies.length} films`, icon:ICO.film,    color:'text-blue-300' },
@@ -4586,6 +4711,10 @@
       if (c === '/study') { switchHub('study'); return true; }
       if (c === '/arcade') { switchHub('arcade'); return true; }
       if (c === '/cinema') { switchHub('cinema'); return true; }
+      if (c === '/random') { switchHub('arcade'); launchRandomArcadeGame(); return true; }
+      if (c === '/tools') { openQuickToolsModal('units'); return true; }
+      if (c === '/quiz') { openCe1dQuizModal(); return true; }
+      if (c === '/shortcuts') { openShortcutsModal(); return true; }
       if (c === '/backup') { openSettingsModal('backup'); return true; }
       if (c === '/theme') { openSettingsModal('appearance'); return true; }
       return false;
@@ -4943,11 +5072,19 @@
     /* =========================================================================
        I. HUB 2: ARCADE HTML5 (100% USER HTML5 GAMES — PS5 / STEAM STORE)
     ========================================================================= */
-    let arcadeCat = 'Tous', arcadeSearch = '';
+    let arcadeCat = 'Tous', arcadeSearch = '', arcadeSort = 'favs';
     let activeArcadeGame = null;
     let activeGameBlobUrl = null;
     let activeGameLaunchUrl = '';
     let qgHtmlFile = null, qgCoverData = '', qgFileName = '';
+    let arcadeRecent = JSON.parse(localStorage.getItem('kp_arcade_recent_v1') || '[]');
+    let arcadePlayStats = JSON.parse(localStorage.getItem('kp_arcade_stats_v1') || '{}');
+    let arcadeSessionSecs = 0, arcadeSessionInt = null, arcadeMaxScale = false;
+
+    // Receive Shift+X instant panic bridge from inside any Chromebook game iframe
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'kp-panic') triggerPanic(true);
+    });
 
     const EXTERNAL_GAME_ASSET_REGEX = /(?:src|href)\s*=\s*["'](?:\.\/|Build\/|TemplateData\/|assets\/)/i;
     const EXTERNAL_GAME_WARN_MSG = 'Attention : ce fichier semble dépendre de fichiers externes (dossier Build/assets). Utilisez un fichier HTML5 autonome (single-file) ou hébergez le dossier complet.';
@@ -5071,7 +5208,7 @@
     }
 
     function renderArcadeCategories() {
-      const cats = ['Tous', 'Favoris', 'Action', 'Aventure', 'Puzzle', 'Réflexes', 'Uploadés'];
+      const cats = ['Tous', 'Favoris', 'Récents', 'Action', 'Course', 'Arcade', 'Réflexes', 'Aventure', 'Puzzle'];
       const el = document.getElementById('arcadeCategoryPills');
       if (!el) return;
       el.innerHTML = cats.map(c => `
@@ -5079,6 +5216,43 @@
           arcadeCat === c ? 'nav-pill-active text-white' : 'btn-glass text-steel hover:text-white'
         }">${c}</button>
       `).join('');
+    }
+
+    function launchRandomArcadeGame() {
+      const pool = getVisibleGames().filter(g => canAccessItem(g));
+      if (!pool.length) { showToast('Aucun jeu disponible.', 'info'); return; }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      showToast(`Jeu surprise : ${pick.name}`, 'info');
+      launchArcadeGame(pick.id);
+    }
+
+    function updateArcadeStageFavUI() {
+      const btn = document.getElementById('arcadeStageFavBtn');
+      if (!btn || !activeArcadeGame) return;
+      const fav = arcadeFavorites.includes(activeArcadeGame.id);
+      btn.textContent = fav ? 'Favori ★' : 'Favori';
+      btn.className = fav
+        ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200'
+        : 'btn-glass px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-amber-300';
+    }
+
+    function toggleActiveGameFav() {
+      if (!activeArcadeGame) return;
+      toggleArcadeFav(activeArcadeGame.id);
+      updateArcadeStageFavUI();
+    }
+
+    function toggleArcadeScaleMode() {
+      arcadeMaxScale = !arcadeMaxScale;
+      const box = document.getElementById('arcadeStageBox');
+      const btn = document.getElementById('arcadeScaleBtn');
+      if (box) {
+        box.classList.toggle('max-w-6xl', !arcadeMaxScale);
+        box.classList.toggle('max-w-[98vw]', arcadeMaxScale);
+        box.classList.toggle('h-[90dvh]', !arcadeMaxScale);
+        box.classList.toggle('h-[96dvh]', arcadeMaxScale);
+      }
+      if (btn) btn.textContent = arcadeMaxScale ? 'Taille Normale' : 'Écran Max';
     }
 
     function confirmDeleteGame(id, e) {
@@ -5113,14 +5287,57 @@
     }
 
     function renderArcadeGrid() {
+      const allVis = getVisibleGames();
+      const cntBadge = document.getElementById('arcadeCountBadge');
+      if (cntBadge) cntBadge.textContent = `${allVis.length} jeu${allVis.length > 1 ? 'x' : ''}`;
+
+      // Render Recently Played quick-resume strip
+      const recentWrap = document.getElementById('arcadeRecentStrip');
+      if (recentWrap) {
+        const recentGames = arcadeRecent.map(id => allVis.find(g => g.id === id)).filter(Boolean).slice(0, 5);
+        if (recentGames.length && !arcadeSearch.trim()) {
+          recentWrap.classList.remove('hidden');
+          recentWrap.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-sapphire-ice">Récemment joués</span>
+              <button onclick="arcadeRecent=[]; localStorage.setItem('kp_arcade_recent_v1','[]'); renderArcadeGrid()" class="font-mono text-[10px] text-steel hover:text-white">Effacer</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              ${recentGames.map(g => {
+                const st = arcadePlayStats[g.id] || {};
+                const mins = Math.floor((st.seconds || 0) / 60);
+                return `
+                  <button onclick="launchArcadeGame('${g.id}')" class="glass-card rounded-xl p-2.5 flex items-center gap-2.5 text-left hover:border-sapphire-ice/45 transition-all group">
+                    <div class="w-12 h-9 rounded-lg overflow-hidden bg-obsidian shrink-0 border border-white/10">
+                      ${(g.coverImg || g.iconImg) ? `<img src="${g.coverImg || g.iconImg}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />` : `<div class="w-full h-full flex items-center justify-center text-steel">${ICO.gamepad}</div>`}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-display font-semibold text-xs text-white truncate">${escapeHTML(g.name)}</div>
+                      <div class="font-mono text-[9px] text-steel truncate">${st.plays || 1} partie${(st.plays || 1) > 1 ? 's' : ''}${mins > 0 ? ` • ${mins}m` : ''}</div>
+                    </div>
+                  </button>`;
+              }).join('')}
+            </div>`;
+        } else {
+          recentWrap.classList.add('hidden');
+        }
+      }
+
       const q = arcadeSearch.trim().toLowerCase();
-      let list = getVisibleGames().filter(g => {
+      let list = allVis.filter(g => {
         if (arcadeCat === 'Favoris' && !arcadeFavorites.includes(g.id)) return false;
-        if (arcadeCat !== 'Tous' && arcadeCat !== 'Favoris' && arcadeCat !== 'Uploadés' && (g.cat || 'Uploadés') !== arcadeCat) return false;
-        if (q && !g.name.toLowerCase().includes(q) && !(g.desc || '').toLowerCase().includes(q)) return false;
+        if (arcadeCat === 'Récents' && !arcadeRecent.includes(g.id)) return false;
+        if (arcadeCat !== 'Tous' && arcadeCat !== 'Favoris' && arcadeCat !== 'Récents' && arcadeCat !== 'Uploadés' && (g.cat || 'Arcade') !== arcadeCat) return false;
+        if (q && !g.name.toLowerCase().includes(q) && !(g.desc || '').toLowerCase().includes(q) && !(g.cat || '').toLowerCase().includes(q)) return false;
         return true;
       });
-      list.sort((a, b) => (arcadeFavorites.includes(b.id) ? 1 : 0) - (arcadeFavorites.includes(a.id) ? 1 : 0));
+      if (arcadeSort === 'az') {
+        list.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      } else if (arcadeSort === 'played') {
+        list.sort((a, b) => ((arcadePlayStats[b.id]?.plays || 0) - (arcadePlayStats[a.id]?.plays || 0)) || a.name.localeCompare(b.name, 'fr'));
+      } else {
+        list.sort((a, b) => ((arcadeFavorites.includes(b.id) ? 1 : 0) - (arcadeFavorites.includes(a.id) ? 1 : 0)) || ((arcadePlayStats[b.id]?.plays || 0) - (arcadePlayStats[a.id]?.plays || 0)));
+      }
 
       const grid = document.getElementById('arcadeGrid');
       if (!grid) return;
@@ -5441,7 +5658,26 @@
       activeArcadeGame = g;
       activeGameLaunchUrl = '';
       localStorage.setItem('kp_last_game', g.id);
+      arcadeRecent = [g.id, ...arcadeRecent.filter(x => x !== g.id)].slice(0, 10);
+      localStorage.setItem('kp_arcade_recent_v1', JSON.stringify(arcadeRecent));
+      const curSt = arcadePlayStats[g.id] || { plays: 0, seconds: 0 };
+      curSt.plays = (curSt.plays || 0) + 1;
+      arcadePlayStats[g.id] = curSt;
+      localStorage.setItem('kp_arcade_stats_v1', JSON.stringify(arcadePlayStats));
+
+      arcadeSessionSecs = 0;
+      const timerEl = document.getElementById('arcadeSessionTimer');
+      if (timerEl) timerEl.textContent = '00:00';
+      if (arcadeSessionInt) clearInterval(arcadeSessionInt);
+      arcadeSessionInt = setInterval(() => {
+        if (!activeArcadeGame) { clearInterval(arcadeSessionInt); return; }
+        arcadeSessionSecs++;
+        const tEl = document.getElementById('arcadeSessionTimer');
+        if (tEl) tEl.textContent = fmtTime(arcadeSessionSecs);
+      }, 1000);
+
       document.getElementById('arcadeGameTitle').textContent = g.name;
+      updateArcadeStageFavUI();
       document.getElementById('arcadeFileProtoBanner')?.classList.toggle('hidden', location.protocol !== 'file:');
       document.getElementById('arcadeStageModal').classList.remove('hidden');
       if (typeof WinterSnow !== 'undefined') WinterSnow.sync();
@@ -5607,6 +5843,14 @@
       !document.fullscreenElement ? box.requestFullscreen?.().catch(() => {}) : document.exitFullscreen?.().catch(() => {});
     }
     function closeArcadeGame() {
+      if (arcadeSessionInt) { clearInterval(arcadeSessionInt); arcadeSessionInt = null; }
+      if (activeArcadeGame && arcadeSessionSecs > 0) {
+        const st = arcadePlayStats[activeArcadeGame.id] || { plays: 1, seconds: 0 };
+        st.seconds = (st.seconds || 0) + arcadeSessionSecs;
+        arcadePlayStats[activeArcadeGame.id] = st;
+        localStorage.setItem('kp_arcade_stats_v1', JSON.stringify(arcadePlayStats));
+      }
+      arcadeSessionSecs = 0;
       activeArcadeGame = null;
       activeGameLaunchUrl = '';
       if (activeGameBlobUrl) { URL.revokeObjectURL(activeGameBlobUrl); activeGameBlobUrl = null; }
@@ -5614,6 +5858,7 @@
       document.getElementById('arcadeMount').innerHTML = '';
       document.getElementById('arcadeStageModal').classList.add('hidden');
       if (typeof WinterSnow !== 'undefined') WinterSnow.sync();
+      renderArcadeGrid();
       renderHome();
     }
 
@@ -7282,6 +7527,337 @@
       a.click();
       showToast('Croquis exporté en PNG.');
     }
+
+    /* =========================================================================
+       K2. CHROMEBOOK QUICK TOOLS (UNIT CONVERTER, WORD COUNTER, STOPWATCH, RANDOM)
+    ========================================================================= */
+    let quickToolsTab = 'units';
+    let swRunning = false, swStartTs = 0, swElapsedMs = 0, swRaf = null, swLaps = [];
+    let unitCat = 'length';
+
+    const UNIT_CONV_DATA = {
+      length: { label: 'Longueurs', units: { km: 1000, m: 1, dm: 0.1, cm: 0.01, mm: 0.001 } },
+      mass:   { label: 'Masses',    units: { t: 1000000, kg: 1000, g: 1, mg: 0.001 } },
+      volume: { label: 'Volumes',   units: { 'm³': 1000, L: 1, dL: 0.1, cL: 0.01, mL: 0.001 } },
+      speed:  { label: 'Vitesses',  units: { 'km/h': 1 / 3.6, 'm/s': 1, 'mph': 0.44704 } },
+      time:   { label: 'Temps',     units: { j: 86400, h: 3600, min: 60, s: 1 } }
+    };
+
+    function openQuickToolsModal(tab = 'units') {
+      quickToolsTab = tab || 'units';
+      document.getElementById('quickToolsModal').classList.remove('hidden');
+      renderQuickToolsModal();
+    }
+    function closeQuickToolsModal() {
+      document.getElementById('quickToolsModal').classList.add('hidden');
+    }
+
+    function renderQuickToolsModal() {
+      const tabs = [
+        { id: 'units', label: 'Convertisseur CE1D' },
+        { id: 'words', label: 'Compteur Mots' },
+        { id: 'stopwatch', label: 'Chronomètre' },
+        { id: 'random', label: 'Tirage / Dé' }
+      ];
+      const tEl = document.getElementById('quickToolsTabs');
+      if (tEl) {
+        tEl.innerHTML = tabs.map(t => `
+          <button onclick="quickToolsTab='${t.id}'; renderQuickToolsModal()" class="px-3.5 py-1.5 rounded-xl font-semibold transition-all ${quickToolsTab === t.id ? 'btn-primary text-white' : 'btn-glass text-steel hover:text-white'}">${t.label}</button>
+        `).join('');
+      }
+      const body = document.getElementById('quickToolsBody');
+      if (!body) return;
+
+      if (quickToolsTab === 'units') {
+        const cats = Object.entries(UNIT_CONV_DATA);
+        const cur = UNIT_CONV_DATA[unitCat] || UNIT_CONV_DATA.length;
+        const keys = Object.keys(cur.units);
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="flex flex-wrap gap-2">
+              ${cats.map(([k, v]) => `<button onclick="unitCat='${k}'; renderQuickToolsModal()" class="px-3 py-1.5 rounded-lg font-mono ${unitCat === k ? 'nav-pill-active text-white' : 'btn-glass text-steel'}">${v.label}</button>`).join('')}
+              <button onclick="unitCat='temp'; renderQuickToolsModal()" class="px-3 py-1.5 rounded-lg font-mono ${unitCat === 'temp' ? 'nav-pill-active text-white' : 'btn-glass text-steel'}">Températures</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+              <input id="qtUnitVal" type="number" step="any" value="1" oninput="computeQuickUnit()" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 font-mono text-sm text-white" />
+              <select id="qtUnitFrom" onchange="computeQuickUnit()" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 font-mono text-sm text-white">
+                ${(unitCat === 'temp' ? ['°C', '°F', 'K'] : keys).map((u, i) => `<option value="${u}" ${i === 0 ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+              <select id="qtUnitTo" onchange="computeQuickUnit()" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-white/12 font-mono text-sm text-white">
+                ${(unitCat === 'temp' ? ['°C', '°F', 'K'] : keys).map((u, i) => `<option value="${u}" ${i === 1 ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-sapphire-ice/25 flex items-center justify-between gap-3">
+              <span class="font-mono text-steel uppercase text-[10px]">Résultat</span>
+              <span id="qtUnitOut" class="font-mono font-bold text-xl text-sapphire-ice tabular-nums">—</span>
+            </div>
+          </div>`;
+        computeQuickUnit();
+      } else if (quickToolsTab === 'words') {
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <textarea id="qtWordArea" rows="6" oninput="computeQuickWordStats()" placeholder="Colle ou rédige ton texte de Français CE1D ici pour compter les mots et le temps de lecture..." class="w-full p-3.5 rounded-xl bg-obsidian/80 border border-white/12 text-sm text-white"></textarea>
+            <div id="qtWordStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono"></div>
+          </div>`;
+        computeQuickWordStats();
+      } else if (quickToolsTab === 'stopwatch') {
+        body.innerHTML = `
+          <div class="space-y-4 text-center">
+            <div id="qtSwDisplay" class="font-mono font-extrabold text-5xl sm:text-6xl text-white tabular-nums py-3">00:00.00</div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="toggleQuickStopwatch()" id="qtSwStartBtn" class="btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold text-white">${swRunning ? 'Pause' : 'Démarrer'}</button>
+              <button onclick="lapQuickStopwatch()" class="btn-glass px-4 py-2.5 rounded-xl text-xs text-sapphire-ice">Tour</button>
+              <button onclick="resetQuickStopwatch()" class="btn-glass px-4 py-2.5 rounded-xl text-xs text-steel hover:text-white">Reset</button>
+            </div>
+            <div id="qtSwLaps" class="max-h-40 overflow-y-auto space-y-1.5 text-left font-mono text-xs"></div>
+          </div>`;
+        updateQuickStopwatchUI();
+      } else {
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button onclick="rollQuickRandom('d6')" class="btn-glass py-3 rounded-xl font-semibold text-white hover:border-sapphire-ice/45">Lancer un Dé (1–6)</button>
+              <button onclick="rollQuickRandom('d20')" class="btn-glass py-3 rounded-xl font-semibold text-white hover:border-sapphire-ice/45">Lancer un D20 (1–20)</button>
+              <button onclick="rollQuickRandom('coin')" class="btn-glass py-3 rounded-xl font-semibold text-sapphire-ice hover:border-sapphire-ice/45">Pile ou Face</button>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-center">
+              <div class="font-mono text-[10px] text-steel uppercase mb-1">Résultat</div>
+              <div id="qtRandomOut" class="font-display font-extrabold text-2xl text-sapphire-ice">—</div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-white/10">
+              <div class="font-mono text-[10px] text-steel uppercase">Tirage au sort (1 choix par ligne)</div>
+              <textarea id="qtPickerList" rows="3" placeholder="Maths&#10;Sciences&#10;Français&#10;Anglais" class="w-full p-3 rounded-xl bg-obsidian/80 border border-white/12 text-xs text-white"></textarea>
+              <button onclick="rollQuickRandom('list')" class="btn-primary px-5 py-2 rounded-xl font-semibold text-white">Tirer au sort</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function computeQuickUnit() {
+      const val = parseFloat(document.getElementById('qtUnitVal')?.value);
+      const from = document.getElementById('qtUnitFrom')?.value;
+      const to = document.getElementById('qtUnitTo')?.value;
+      const out = document.getElementById('qtUnitOut');
+      if (!out || isNaN(val)) { if (out) out.textContent = '—'; return; }
+      let res = val;
+      if (unitCat === 'temp') {
+        let c = from === '°C' ? val : from === '°F' ? (val - 32) * 5 / 9 : val - 273.15;
+        res = to === '°C' ? c : to === '°F' ? (c * 9 / 5) + 32 : c + 273.15;
+      } else {
+        const u = UNIT_CONV_DATA[unitCat]?.units || UNIT_CONV_DATA.length.units;
+        res = (val * u[from]) / u[to];
+      }
+      const fmt = Number.isInteger(res) ? String(res) : parseFloat(res.toFixed(6)).toString();
+      out.textContent = `${fmt} ${to}`;
+    }
+
+    function computeQuickWordStats() {
+      const txt = document.getElementById('qtWordArea')?.value || '';
+      const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+      const chars = txt.length;
+      const sentences = txt.trim() ? (txt.match(/[.!?]+/g) || []).length || 1 : 0;
+      const mins = Math.max(1, Math.ceil(words / 200));
+      const box = document.getElementById('qtWordStats');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="p-3 rounded-xl bg-obsidian/75 border border-white/10"><div class="text-[10px] text-steel">MOTS</div><div class="text-lg font-bold text-sapphire-ice">${words}</div></div>
+        <div class="p-3 rounded-xl bg-obsidian/75 border border-white/10"><div class="text-[10px] text-steel">CARACTÈRES</div><div class="text-lg font-bold text-white">${chars}</div></div>
+        <div class="p-3 rounded-xl bg-obsidian/75 border border-white/10"><div class="text-[10px] text-steel">PHRASES</div><div class="text-lg font-bold text-white">${sentences}</div></div>
+        <div class="p-3 rounded-xl bg-obsidian/75 border border-white/10"><div class="text-[10px] text-steel">LECTURE</div><div class="text-lg font-bold text-emerald-300">${words ? `~${mins} min` : '0 min'}</div></div>`;
+    }
+
+    function fmtStopwatch(ms) {
+      const cs = Math.floor((ms % 1000) / 10);
+      const s = Math.floor(ms / 1000) % 60;
+      const m = Math.floor(ms / 60000);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    }
+    function updateQuickStopwatchUI() {
+      const disp = document.getElementById('qtSwDisplay');
+      const cur = swRunning ? swElapsedMs + (performance.now() - swStartTs) : swElapsedMs;
+      if (disp) disp.textContent = fmtStopwatch(cur);
+      const lapsEl = document.getElementById('qtSwLaps');
+      if (lapsEl) {
+        lapsEl.innerHTML = swLaps.map((ms, i) => `<div class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] flex justify-between"><span class="text-steel">Tour #${swLaps.length - i}</span><span class="text-sapphire-ice">${fmtStopwatch(ms)}</span></div>`).join('');
+      }
+      if (swRunning && quickToolsTab === 'stopwatch' && !document.getElementById('quickToolsModal').classList.contains('hidden')) {
+        swRaf = requestAnimationFrame(updateQuickStopwatchUI);
+      }
+    }
+    function toggleQuickStopwatch() {
+      if (swRunning) {
+        swElapsedMs += performance.now() - swStartTs;
+        swRunning = false;
+        if (swRaf) cancelAnimationFrame(swRaf);
+      } else {
+        swStartTs = performance.now();
+        swRunning = true;
+        updateQuickStopwatchUI();
+      }
+      const btn = document.getElementById('qtSwStartBtn');
+      if (btn) btn.textContent = swRunning ? 'Pause' : 'Reprendre';
+    }
+    function lapQuickStopwatch() {
+      const cur = swRunning ? swElapsedMs + (performance.now() - swStartTs) : swElapsedMs;
+      if (cur <= 0) return;
+      swLaps.unshift(cur);
+      updateQuickStopwatchUI();
+    }
+    function resetQuickStopwatch() {
+      swRunning = false; swElapsedMs = 0; swLaps = [];
+      if (swRaf) cancelAnimationFrame(swRaf);
+      renderQuickToolsModal();
+    }
+    function rollQuickRandom(mode) {
+      const out = document.getElementById('qtRandomOut');
+      if (!out) return;
+      if (mode === 'd6') out.textContent = `Dé 6 → ${1 + Math.floor(Math.random() * 6)}`;
+      else if (mode === 'd20') out.textContent = `Dé 20 → ${1 + Math.floor(Math.random() * 20)}`;
+      else if (mode === 'coin') out.textContent = Math.random() < 0.5 ? 'PILE' : 'FACE';
+      else {
+        const items = (document.getElementById('qtPickerList')?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+        if (!items.length) { showToast('Ajoute au moins un choix dans la liste.', 'info'); return; }
+        out.textContent = items[Math.floor(Math.random() * items.length)];
+      }
+    }
+
+    /* =========================================================================
+       K3. CE1D TIMED QUIZ ENGINE (10 QUESTIONS • +15 XP / BONNE RÉPONSE)
+    ========================================================================= */
+    let ce1dQuizState = null, ce1dQuizTimer = null;
+
+    function openCe1dQuizModal() {
+      ce1dQuizState = null;
+      if (ce1dQuizTimer) { clearInterval(ce1dQuizTimer); ce1dQuizTimer = null; }
+      document.getElementById('ce1dQuizModal').classList.remove('hidden');
+      renderCe1dQuizModal();
+    }
+    function closeCe1dQuizModal() {
+      if (ce1dQuizTimer) { clearInterval(ce1dQuizTimer); ce1dQuizTimer = null; }
+      document.getElementById('ce1dQuizModal').classList.add('hidden');
+    }
+
+    function startCe1dQuiz(subject = 'all') {
+      const src = (subject === 'all' ? CE1D_FLASHCARDS : CE1D_FLASHCARDS.filter(c => c.d === subject)).slice();
+      for (let i = src.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [src[i], src[j]] = [src[j], src[i]];
+      }
+      const selected = src.slice(0, Math.min(10, src.length));
+      const questions = selected.map(card => {
+        const distractPool = CE1D_FLASHCARDS.filter(c => c.id !== card.id && c.b !== card.b);
+        const sameSubj = distractPool.filter(c => c.d === card.d);
+        const pickFrom = sameSubj.length >= 3 ? sameSubj : distractPool;
+        const shuffled = pickFrom.slice().sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.b);
+        const opts = [card.b, ...shuffled].sort(() => Math.random() - 0.5);
+        return { subj: card.d, q: card.f, ans: card.b, opts };
+      });
+      ce1dQuizState = { subject, questions, idx: 0, score: 0, secs: 0, answered: null, wrongs: [] };
+      if (ce1dQuizTimer) clearInterval(ce1dQuizTimer);
+      ce1dQuizTimer = setInterval(() => {
+        if (!ce1dQuizState || ce1dQuizState.idx >= ce1dQuizState.questions.length) { clearInterval(ce1dQuizTimer); return; }
+        ce1dQuizState.secs++;
+        const t = document.getElementById('ce1dQuizClock');
+        if (t) t.textContent = fmtTime(ce1dQuizState.secs);
+      }, 1000);
+      renderCe1dQuizModal();
+    }
+
+    function answerCe1dQuiz(optIdx) {
+      if (!ce1dQuizState || ce1dQuizState.answered !== null) return;
+      const cur = ce1dQuizState.questions[ce1dQuizState.idx];
+      ce1dQuizState.answered = optIdx;
+      const chosen = cur.opts[optIdx];
+      if (chosen === cur.ans) {
+        ce1dQuizState.score++;
+        awardXP(15);
+      } else {
+        ce1dQuizState.wrongs.push({ q: cur.q, ans: cur.ans, subj: cur.subj });
+      }
+      renderCe1dQuizModal();
+    }
+
+    function nextCe1dQuizQuestion() {
+      if (!ce1dQuizState) return;
+      ce1dQuizState.idx++;
+      ce1dQuizState.answered = null;
+      if (ce1dQuizState.idx >= ce1dQuizState.questions.length && ce1dQuizTimer) {
+        clearInterval(ce1dQuizTimer); ce1dQuizTimer = null;
+      }
+      renderCe1dQuizModal();
+    }
+
+    function renderCe1dQuizModal() {
+      const body = document.getElementById('ce1dQuizBody');
+      if (!body) return;
+      if (!ce1dQuizState) {
+        const subjs = ['all', 'Mathématiques', 'Français', 'Sciences', 'Langues Modernes'];
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <p class="text-slate-300 leading-relaxed">Teste tes connaissances du programme officiel <strong>CE1D (2e secondaire)</strong> en mode examen chronométré. Chaque bonne réponse rapporte <strong>+15 XP</strong> dans le classement !</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${subjs.map(s => `
+                <button onclick="startCe1dQuiz('${s}')" class="${s === 'all' ? 'sm:col-span-2 btn-primary text-white' : 'btn-glass text-white hover:border-sapphire-ice/45'} py-3 px-4 rounded-xl font-display font-bold text-sm text-left flex items-center justify-between">
+                  <span>${s === 'all' ? 'Examen Complet (Les 4 matières CE1D)' : s}</span>
+                  <span class="font-mono text-[11px] opacity-80">Démarrer →</span>
+                </button>`).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const st = ce1dQuizState;
+      if (st.idx >= st.questions.length) {
+        const pct = Math.round((st.score / Math.max(1, st.questions.length)) * 100);
+        const passed = pct >= 50;
+        body.innerHTML = `
+          <div class="space-y-5 text-center">
+            <div class="inline-flex px-3 py-1 rounded-full font-mono text-xs ${passed ? 'bg-emerald-500/15 border border-emerald-400/35 text-emerald-300' : 'bg-rose-500/15 border border-rose-400/35 text-rose-300'}">${passed ? 'RÉUSSI (≥ 50 %)' : 'À RENFORCER (< 50 %)'}</div>
+            <div class="font-display font-extrabold text-4xl text-white">${st.score} / ${st.questions.length} <span class="text-sapphire-ice">(${pct}%)</span></div>
+            <div class="font-mono text-xs text-steel">Temps : ${fmtTime(st.secs)} • Gain : +${st.score * 15} XP</div>
+            ${st.wrongs.length ? `
+              <div class="text-left space-y-2 max-h-48 overflow-y-auto pt-2 border-t border-white/10">
+                <div class="font-mono text-[10px] text-amber-300 uppercase">Points à revoir (${st.wrongs.length})</div>
+                ${st.wrongs.map(w => `<div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs"><div class="text-white font-semibold">${escapeHTML(w.q)}</div><div class="text-emerald-300 mt-0.5">${escapeHTML(w.ans)}</div></div>`).join('')}
+              </div>` : '<div class="text-xs text-emerald-300">Sans-faute parfait sur cette session CE1D !</div>'}
+            <div class="flex justify-center gap-2 pt-2">
+              <button onclick="startCe1dQuiz('${st.subject}')" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-semibold text-white">Rejouer</button>
+              <button onclick="ce1dQuizState=null; renderCe1dQuizModal()" class="btn-glass px-4 py-2.5 rounded-xl text-xs text-slate-200">Changer matière</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const cur = st.questions[st.idx];
+      const prog = Math.round(((st.idx + (st.answered !== null ? 1 : 0)) / st.questions.length) * 100);
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span class="px-2.5 py-0.5 rounded bg-white/[0.07] text-sapphire-ice">${escapeHTML(cur.subj)}</span>
+            <span class="text-steel">Question ${st.idx + 1} / ${st.questions.length} • <strong id="ce1dQuizClock" class="text-white">${fmtTime(st.secs)}</strong></span>
+          </div>
+          <div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-400 transition-all" style="width:${prog}%"></div></div>
+          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 font-display font-bold text-base text-white">${escapeHTML(cur.q)}</div>
+          <div class="space-y-2">
+            ${cur.opts.map((opt, i) => {
+              let cls = 'btn-glass text-slate-100 hover:border-sapphire-ice/50';
+              if (st.answered !== null) {
+                if (opt === cur.ans) cls = 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
+                else if (i === st.answered) cls = 'bg-rose-500/20 border border-rose-400/50 text-rose-200';
+                else cls = 'bg-white/[0.02] border border-white/[0.06] text-steel opacity-60';
+              }
+              return `<button ${st.answered !== null ? 'disabled' : ''} onclick="answerCe1dQuiz(${i})" class="w-full p-3.5 rounded-xl text-left text-xs sm:text-sm transition-all ${cls}">${escapeHTML(opt)}</button>`;
+            }).join('')}
+          </div>
+          ${st.answered !== null ? `
+            <div class="flex justify-end pt-1">
+              <button onclick="nextCe1dQuizQuestion()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-semibold text-white">${st.idx + 1 < st.questions.length ? 'Question suivante →' : 'Voir mon résultat →'}</button>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function openShortcutsModal() { document.getElementById('shortcutsHelpModal').classList.remove('hidden'); }
+    function closeShortcutsModal() { document.getElementById('shortcutsHelpModal').classList.add('hidden'); }
     /* =========================================================================
        L. ULTRA-SECURE DEVELOPER STUDIO (10 Go VAULT, DEMO DELETE, CHAT/SUPABASE)
     ========================================================================= */
@@ -8332,6 +8908,10 @@
        M. ENRICHED COMMAND PALETTE (Ctrl+K) & KEYBOARD SHORTCUTS
     ========================================================================= */
     const QUICK_SLASH_COMMANDS = [
+      { cmd: '/random', desc: 'Lancer un jeu HTML5 surprise au hasard' },
+      { cmd: '/tools', desc: 'Ouvrir la Boîte à Outils Chromebook (Unités, Chrono, Mots)' },
+      { cmd: '/quiz', desc: 'Lancer un Quiz Chronométré CE1D (+15 XP/question)' },
+      { cmd: '/shortcuts', desc: 'Afficher tous les raccourcis clavier Chromebook' },
       { cmd: '/calc', desc: 'Basculer sur la Calculatrice Scientifique' },
       { cmd: '/focus', desc: 'Lancer le Mode Focus Plein Écran (Pomodoro)' },
       { cmd: '/chat', desc: 'Ouvrir les salons Discord du Playground' },
@@ -8454,6 +9034,7 @@
         lastEscapeTs = now;
         closeSpotlightSearch(); closeDetailModal(); closeOwnerVault(); closeAccountModal(); closeSettingsModal();
         closeStudyFocusMode(); closeQuickAddGameModal(); closeConfirmModal(); closeCe1dMemosModal(); closeProfilePopover(); closeAdventModal();
+        closeQuickToolsModal(); closeCe1dQuizModal(); closeShortcutsModal();
         if (currentPlayingMovie) closeCinemaPlayer();
         return;
       }
@@ -8475,7 +9056,8 @@
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         const hubKeys = { '0': 'home', '1': 'cinema', '2': 'arcade', '3': 'chat', '4': 'browser', '5': 'study' };
-        const anyModal = ['spotlightModal', 'detailModal', 'ownerVaultModal', 'accountModal', 'settingsModal', 'quickAddGameModal', 'ce1dMemosModal', 'confirmModal', 'profilePopoverModal', 'adventModal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+        const anyModal = ['spotlightModal', 'detailModal', 'ownerVaultModal', 'accountModal', 'settingsModal', 'quickAddGameModal', 'ce1dMemosModal', 'confirmModal', 'profilePopoverModal', 'adventModal', 'quickToolsModal', 'ce1dQuizModal', 'shortcutsHelpModal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+        if (e.key === '?' && !anyModal) { openShortcutsModal(); return; }
         if (hubKeys[e.key] && !anyModal) switchHub(hubKeys[e.key]);
       }
     });
