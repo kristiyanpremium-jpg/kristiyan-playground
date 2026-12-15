@@ -282,3 +282,21 @@ Ce qui reste, et qui ne demande aucune installation :
 
 usCmd, la boucle de polling et le selecteur de session ont ete supprimes : plus rien
 n'attend un agent qui n'existe pas.
+## 11. Affiches et icones
+
+Avant : les 42 titres recents et les 14 films maison affichaient un SVG genere (titre
+en gros sur un degrade). Maintenant, une vraie affiche par film.
+
+- posters/<id>.jpg - 56 fichiers, 400x600, ~3,3 Mo au total, servis par le site
+- recadrage 2:3 fait une fois a la generation, bandes blanches de l'IMDb retirees :
+  certaines affiches sont un visuel paysage colle dans un cadre portrait (Shrek 5 en
+  etait le cas le plus laid, 750 lignes de blanc)
+- kp-cinema-2026.js tient une table POSTERS (id -> URL IMDb) et un helper sized()
+  qui fabrique 400x600 pour la carte et 1280x720 pour le fond large
+- trois niveaux de secours sur <img> : local -> IMDb direct (data-fb) -> SVG genere
+  (data-fb2). Une affiche qui disparait ne laisse jamais de case vide
+
+Icones de nav : Wi-Fi et Bypass sont maintenant des SVG inline comme les cinq autres
+onglets (meme classe, meme taille, memes couleurs). Les deux boutons s'inserent dans la
+meme rangee que les autres (insertAdjacentElement), donc le dock mobile ne les laisse
+plus flotter au-dessus de la barre de progression.

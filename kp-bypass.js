@@ -299,12 +299,18 @@
       var isDock = nav.classList.contains("mobile-safe-dock") || /fixed bottom/.test(nav.className);
       var b = document.createElement("button");
       b.dataset.hub = "bypass";
-      b.textContent = "Bypass";
+      b.innerHTML =
+        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M12 3 4 6v6c0 5 4 7.5 8 9 4-1.5 8-4 8-9V6z"/><path d="m15 9-6 6"/><path d="M9 9h6v6"/></svg>' +
+        "<span>Bypass</span>";
       b.className = isDock
         ? "hub-tab text-steel py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono"
-        : "hub-tab text-steel hover:text-white px-3 py-1.5 rounded-lg text-xs font-mono";
+        : "hub-tab text-steel hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap";
       b.addEventListener("click", function () { switchHub("bypass"); });
-      nav.appendChild(b);
+      var last = nav.querySelectorAll(".hub-tab");
+      var ref = last[last.length - 1];
+      if (ref && ref.parentElement) ref.insertAdjacentElement("afterend", b);
+      else nav.appendChild(b);
     });
 
     /* etat */

@@ -280,12 +280,21 @@
       var isDock = nav.classList.contains("mobile-safe-dock") || /fixed bottom/.test(nav.className);
       var b = document.createElement("button");
       b.dataset.hub = "wifi";
-      b.textContent = "📡 Wi-Fi";
+      b.innerHTML =
+        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M2 8.8a16 16 0 0 1 20 0"/><path d="M5 12.4a11 11 0 0 1 14 0"/>' +
+        '<path d="M8.5 15.9a6 6 0 0 1 7 0"/><path d="M12 19.5h.01"/></svg>' +
+        "<span>Wi-Fi</span>";
       b.className = isDock
         ? "hub-tab text-steel py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-mono"
-        : "hub-tab text-steel hover:text-white px-3 py-1.5 rounded-lg text-xs font-mono";
+        : "hub-tab text-steel hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap";
       b.addEventListener("click", function () { switchHub("wifi"); });
-      nav.appendChild(b);
+      var last = nav.querySelectorAll(".hub-tab");
+      var ref = last[last.length - 1];
+      /* on se pose dans la meme rangee que les autres onglets : le dock mobile
+         est un conteneur flex, pas la nav elle-meme. */
+      if (ref && ref.parentElement) ref.insertAdjacentElement("afterend", b);
+      else nav.appendChild(b);
     });
 
     /* cartes statiques */

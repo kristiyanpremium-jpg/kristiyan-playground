@@ -41,6 +41,74 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
+
+  /* Affiches reelles (IMDb image service). Une seule base par film : la taille
+     est appliquee a la demande, donc 400x600 pour la carte et 1280x720 pour le
+     fond large, sans second telechargement ni fichier local. */
+  var POSTERS = {
+    "r-mandalorian": "https://m.media-amazon.com/images/M/MV5BYjRkYzAzNjktZmRhMy00NjRiLWE0OTMtYmRmMTE5NDkzY2NlXkEyXkFqcGc@._V1_.jpg",
+    "r-mercy": "https://m.media-amazon.com/images/M/MV5BMWJmYjcwMTMtMDU1ZC00ZGI5LTlmZDAtODI3NDA2ZTE5ZGVlXkEyXkFqcGc@._V1_.jpg",
+    "r-iceage": "https://m.media-amazon.com/images/M/MV5BYzhiYmE0NmItZTIyOC00YWMwLWE0ODItYTBlZGM2Nzc5ZjQ1XkEyXkFqcGc@._V1_.jpg",
+    "r-moana": "https://m.media-amazon.com/images/M/MV5BMTQ1OTQ2Y2UtMzllNS00ODFiLWFkNGItNGRjOWRlMjIwNTRlXkEyXkFqcGc@._V1_.jpg",
+    "r-toy5": "https://m.media-amazon.com/images/M/MV5BZTI1YTBiNmEtYWUxZi00YzFkLWIzNjMtMmZjMmY2NzM0ZWMzXkEyXkFqcGc@._V1_.jpg",
+    "r-avengers": "https://m.media-amazon.com/images/M/MV5BZmE1ODE1ZTUtNzc4OS00NmFhLTlkMTYtOGE5OThhNTczOGIyXkEyXkFqcGc@._V1_.jpg",
+    "r-minecraft": "https://m.media-amazon.com/images/M/MV5BYzFjMzNjOTktNDBlNy00YWZhLWExYTctZDcxNDA4OWVhOTJjXkEyXkFqcGc@._V1_.jpg",
+    "r-streetfighter": "https://m.media-amazon.com/images/M/MV5BYjhlN2EyNGUtY2U4YS00ZTQ3LTg0NTgtNGIxZmVhMDlmMjIyXkEyXkFqcGc@._V1_.jpg",
+    "r-motu": "https://m.media-amazon.com/images/M/MV5BMTJjYTFkM2EtZjBmNy00OTk2LTg0NTAtNzYxYzlmNjhkMzQ5XkEyXkFqcGc@._V1_.jpg",
+    "r-avatar3": "https://m.media-amazon.com/images/M/MV5BZDYxY2I1OGMtN2Y4MS00ZmU1LTgyNDAtODA0MzAyYjI0N2Y2XkEyXkFqcGc@._V1_.jpg",
+    "r-wicked2": "https://m.media-amazon.com/images/M/MV5BNzRhNTE4ZTYtNTM0Mi00MzU3LTk4MTktYWE3MzQ2NTU0MDNlXkEyXkFqcGc@._V1_.jpg",
+    "r-hunger": "https://m.media-amazon.com/images/M/MV5BNjEzYTE2ODEtNzY5Zi00ZmVmLWEyYzEtYjdlZWU2NjcyYzMzXkEyXkFqcGc@._V1_.jpg",
+    "r-runningman": "https://m.media-amazon.com/images/M/MV5BMTk5NjU4OTAtNTEyMS00ZjBiLTg0ZjMtOGJiMGJhNjQ3MzYxXkEyXkFqcGc@._V1_.jpg",
+    "r-minions3": "https://m.media-amazon.com/images/M/MV5BYzBjMDg4YjctYzg3ZS00ZDFmLWI1YjctM2RkZGVjZWEyYWQ0XkEyXkFqcGc@._V1_.jpg",
+    "r-shrek5": "https://m.media-amazon.com/images/M/MV5BNGU0ODcyNmMtMjQ1ZC00MDE0LTg4MmEtZWQ2Y2M4MTBiZDRjXkEyXkFqcGc@._V1_.jpg",
+    "r-dragon": "https://m.media-amazon.com/images/M/MV5BODA5Y2M0NjctNWQzMy00ODRhLWE0MzUtYmE1YTAzZjYyYmQyXkEyXkFqcGc@._V1_.jpg",
+    "r-tron": "https://m.media-amazon.com/images/M/MV5BYzNlY2RiYWEtMDA0YS00MTZkLWI5YmUtMDNiZDZlN2E4MTVlXkEyXkFqcGc@._V1_.jpg",
+    "r-fnaf2": "https://m.media-amazon.com/images/M/MV5BNGU2YjAzN2MtZmYwZi00N2RlLThhZWMtZjRlNmQ0Njg5YTdkXkEyXkFqcGc@._V1_.jpg",
+    "r-predator": "https://m.media-amazon.com/images/M/MV5BNTdjZGUxMTItNjRkNS00N2VhLWE4MjMtMjVhODMwMGIxNjUwXkEyXkFqcGc@._V1_.jpg",
+    "r-sinners": "https://m.media-amazon.com/images/M/MV5BNjIwZWY4ZDEtMmIxZS00NDA4LTg4ZGMtMzUwZTYyNzgxMzk5XkEyXkFqcGc@._V1_.jpg",
+    "r-28years": "https://m.media-amazon.com/images/M/MV5BNjgwYTI0YjctMWYzNS00MmI1LWI5YTctNmE1YjBkNDFlNWMxXkEyXkFqcGc@._V1_.jpg",
+    "r-jurassic": "https://m.media-amazon.com/images/M/MV5BNjg2NTcwYWQtYzk4NS00MTJhLWEzZjItMzIxNjk3YzlkYzU0XkEyXkFqcGc@._V1_.jpg",
+    "r-hailmary": "https://m.media-amazon.com/images/M/MV5BNTkwNzJiYTctNzI3NC00NjE1LTlhYjktY2Q5MTdmMWFmNzcxXkEyXkFqcGc@._V1_.jpg",
+    "r-coyote": "https://m.media-amazon.com/images/M/MV5BMDg5NDFkNTctZWE2ZC00MDYzLThlYjItZTljZDY3NTcwNjA3XkEyXkFqcGc@._V1_.jpg",
+    "r-zootopia2": "https://m.media-amazon.com/images/M/MV5BYjg1Mjc3MjQtMTZjNy00YWVlLWFhMWEtMWI3ZTgxYjJmNmRlXkEyXkFqcGc@._V1_.jpg",
+    "r-mission": "https://m.media-amazon.com/images/M/MV5BZGQ5NGEyYTItMjNiMi00Y2EwLTkzOWItMjc5YjJiMjMyNTI0XkEyXkFqcGc@._V1_.jpg",
+    "r-mk2": "https://m.media-amazon.com/images/M/MV5BYjFiMmI1NDctNzcyMi00ZGU5LWI4MzAtZjRjYzU2MWFmY2ViXkEyXkFqcGc@._V1_.jpg",
+    "r-practical": "https://m.media-amazon.com/images/M/MV5BMWUyY2UyNjgtYTg5MC00MDZmLWE1MzEtZmU2YWE2ZTMzMjUwXkEyXkFqcGc@._V1_.jpg",
+    "r-f1": "https://m.media-amazon.com/images/M/MV5BNGI0MDI4NjEtOWU3ZS00ODQyLWFhYTgtNGYxM2ZkM2Q2YjE3XkEyXkFqcGc@._V1_.jpg",
+    "r-weapons": "https://m.media-amazon.com/images/M/MV5BNTBhNWJjZWItYzY3NS00M2NkLThmOWYtYTlmNzBmN2UxZWFjXkEyXkFqcGc@._V1_.jpg",
+    "r-lilo": "https://m.media-amazon.com/images/M/MV5BYmFmZjM1ZTEtYzQ5ZS00MTRmLTkzMDktYWMxNTg2NGE3YjY4XkEyXkFqcGc@._V1_.jpg",
+    "r-thunderbolts": "https://m.media-amazon.com/images/M/MV5BNDIzNGUwZmYtODM0Yy00NjA3LTgxOGUtOTY0ZGM5MjBkM2I3XkEyXkFqcGc@._V1_.jpg",
+    "r-scream7": "https://m.media-amazon.com/images/M/MV5BMzk2YzRjYmItNTA5Mi00ODczLTljYzUtOWE1ZDFkODhlZWJlXkEyXkFqcGc@._V1_.jpg",
+    "r-28years2": "https://m.media-amazon.com/images/M/MV5BZGU2M2Y1YTItMWYxNS00NDYxLThhOTYtNjNhOWUzNjA3MTYwXkEyXkFqcGc@._V1_.jpg",
+    "r-superman": "https://m.media-amazon.com/images/M/MV5BMGNkZWQzMTgtMWVlZC00YTdhLTg4MDktNzBkNTg5YzQwZDFlXkEyXkFqcGc@._V1_.jpg",
+    "r-odyssey": "https://m.media-amazon.com/images/M/MV5BNTcyNmJlZmQtNDUwYy00NDBjLTg1NGQtYTY2Y2UxMWM3NmI1XkEyXkFqcGc@._V1_.jpg",
+    "r-bride": "https://m.media-amazon.com/images/M/MV5BM2VmMDVlNzgtNThhZC00ZGMwLTg4MmEtZTUzNmRiYTkxYzUyXkEyXkFqcGc@._V1_.jpg",
+    "r-fantastic4": "https://m.media-amazon.com/images/M/MV5BOGM5MzA3MDAtYmEwMi00ZDNiLTg4MDgtMTZjOTc0ZGMyNTIwXkEyXkFqcGc@._V1_.jpg",
+    "r-spiderman": "https://m.media-amazon.com/images/M/MV5BOWNjYWM3NWItOGE0ZS00MWRjLThiZWEtYjc4ZmNmMmU5ZTVmXkEyXkFqcGc@._V1_.jpg",
+    "r-mario2": "https://m.media-amazon.com/images/M/MV5BMGIzMGI4OWYtNzdkMy00MjJlLWJiMDMtZjY1Y2UwMzQ0YzY3XkEyXkFqcGc@._V1_.jpg",
+    "r-dune3": "https://m.media-amazon.com/images/M/MV5BNDhiOTAwMjktZDc0ZS00MzVmLWFkNzktOGEzZTdlNzcyNDAxXkEyXkFqcGc@._V1_.jpg",
+    "r-nysm3": "https://m.media-amazon.com/images/M/MV5BYmZmZDc1Y2EtMmU2MS00NmMzLTllZmYtNjlkODFkNjZlOGE0XkEyXkFqcGc@._V1_.jpg",
+    "the-terror-1963": "https://m.media-amazon.com/images/M/MV5BMWYzYTc3N2MtNWYzNy00MTFhLTllOGUtMzg0MTM0MmRkNmFlXkEyXkFqcGc@._V1_.jpg",
+    "the-general-1926": "https://m.media-amazon.com/images/M/MV5BMTVhM2Y1MDUtMDkxYi00Y2UxLWI2MTMtZjMzYTY4ODM4MGIzXkEyXkFqcGc@._V1_.jpg",
+    "big-buck-bunny": "https://m.media-amazon.com/images/M/MV5BNDA3OGZkMTMtYmUxZi00N2U0LTljZWItZmU3N2U3ZTIzYjJmXkEyXkFqcGc@._V1_.jpg",
+    "spring": "https://m.media-amazon.com/images/M/MV5BYjNmM2FlODctMDhmYy00OTYzLWI1N2UtYmY4NDIyM2Q2Y2Y5XkEyXkFqcGc@._V1_.jpg",
+    "tears-of-steel": "https://m.media-amazon.com/images/M/MV5BMTczMzQzNDE5NV5BMl5BanBnXkFtZTcwNzYwMzQ1OA@@._V1_.jpg",
+    "charge": "https://m.media-amazon.com/images/M/MV5BYjZmZGFlNzItYWFlZC00ZjMzLThkMzEtZjI5ODJhZmY4YTVkXkEyXkFqcGc@._V1_.jpg",
+    "cosmos-laundromat": "https://m.media-amazon.com/images/M/MV5BODUwMjE4OTQ2Nl5BMl5BanBnXkFtZTgwMDE3NjQ2NjE@._V1_.jpg",
+    "carnival-of-souls-1962": "https://m.media-amazon.com/images/M/MV5BNWRmOWVmZmEtMWI0MC00MWQ3LWEwYWItOWI0MmIzYzk1MTVjXkEyXkFqcGc@._V1_.jpg",
+    "little-shop-of-horrors-1960": "https://m.media-amazon.com/images/M/MV5BMDY1YjQ3ZWItNDJkNC00YjBkLWI4MDAtYzc0MWM2Mjk1MDg1XkEyXkFqcGc@._V1_.jpg",
+    "sintel": "https://m.media-amazon.com/images/M/MV5BMzc5NTUzNTgzMF5BMl5BanBnXkFtZTcwODcwMzQ5Mw@@._V1_.jpg",
+    "elephants-dream": "https://m.media-amazon.com/images/M/MV5BMzI3NTFlOGUtOWE2MS00NDliLWJmODgtYTY3NDA5MmIzMjg5XkEyXkFqcGc@._V1_.jpg",
+    "his-girl-friday": "https://m.media-amazon.com/images/M/MV5BMzRhMTQ1ZjEtYzM2MC00OThiLTk3NTEtNGRhNzcwNGM2YWQ4XkEyXkFqcGc@._V1_.jpg",
+    "metropolis": "https://m.media-amazon.com/images/M/MV5BMjhjMGYyMjAtMzJkYy00NzhlLWIwY2MtMWQ2ODIxZDUyOGYyXkEyXkFqcGc@._V1_.jpg",
+    "nosferatu-1922": "https://m.media-amazon.com/images/M/MV5BNmU0YjQ5OTUtZGJiYS00MWY0LTkxYjYtODEyZGJmYjhkNWIxXkEyXkFqcGc@._V1_.jpg"
+  };
+
+  function sized(base, w, h) {
+    if (!base) return "";
+    var sized_ = base.replace(/\._V1_\.jpg$/i, "._V1_QL75_UX" + w + "_CR0,0," + w + "," + h + "_AL_.jpg");
+    return sized_ === base ? base : sized_;
+  }
   var RECENT = [
     { id: "r-superman", t: "Superman", y: 2025, i:"tt5950044", r: "7.4", d: 130, g: ["Nouveautés", "Action"], f: true, s: "Un héros revenu trop tôt dans un monde qui doute encore de lui doit choisir entre héritage et avenir." },
     { id: "r-sinners", t: "Sinners", y: 2025, i:"tt31193180", r: "7.7", d: 137, g: ["Nouveautés", "Horreur"], f: true, s: "Deux frères ouvrent un club dans le Mississippi des années 30 et réveillent bien plus que la musique." },
@@ -86,23 +154,43 @@
     { id: "r-iceage", t: "Ice Age 6", y: 2026, i:"tt34512981", r: "6.2", d: 92, g: ["Nouveautés", "Animation"], s: "La bande repart, la banquise casse, le gland reste introuvable." }
   ];
 
+  /* Affiche servie depuis posters/<id>.jpg : deja recadree en 2:3 et debarrassee
+     des bandes blanches de l'IMDb. posterFb = la meme image chez IMDb (si le
+     fichier local manque), posterFb2 = le SVG genere (si le reseau tombe). */
+  function applyPoster(m) {
+    var base = POSTERS[m.id];
+    if (!base) return m;
+    if (m.posterFb === undefined) m.posterFb = sized(base, 400, 600);
+    if (m.posterFb2 === undefined) m.posterFb2 = m.poster || "";
+    m.poster = "posters/" + m.id + ".jpg";
+    if (m.backdropFb === undefined) m.backdropFb = m.backdrop || "";
+    m.backdrop = sized(base, 1280, 720) || m.backdrop;
+    return m;
+  }
+
   var MODEL = RECENT.map(function (m, i) {
     var hue = (i * 37 + 205) % 360;
-    return {
+    return applyPoster({
       id: m.id, title: m.t, year: m.y, rating: m.r, mins: m.d, imdb: m.i,
       runtime: Math.floor(m.d / 60) + "h " + (m.d % 60 < 10 ? "0" : "") + (m.d % 60) + "m",
       quality: m.y === 2026 ? "WEB 4K" : "WEB 1080p",
       mode: "embed", genres: m.g, featured: Boolean(m.f), synopsis: m.s,
-      poster: svgPoster(m.t, m.y, hue, 400, 600),
-      backdrop: svgPoster(m.t, m.y, hue, 1400, 700),
+      poster: "", backdrop: "",
+      posterFb: undefined, posterFb2: svgPoster(m.t, m.y, hue, 400, 600),
       isOwner: false, visibility: "public", isRecent: true
-    };
+    });
   });
 
   function injectMovies() {
     if (typeof BUILTIN_MOVIES === "undefined") return;
     var known = {};
-    BUILTIN_MOVIES.forEach(function (m) { known[m.id] = 1; });
+    BUILTIN_MOVIES.forEach(function (m) {
+      known[m.id] = 1;
+      if (!POSTERS[m.id]) return;
+      /* l'ancienne affiche (Unsplash ou SVG) reste en dernier recours */
+      if (m.posterFb2 === undefined) m.posterFb2 = m.poster || "";
+      applyPoster(m);
+    });
     MODEL.forEach(function (m) { if (!known[m.id]) BUILTIN_MOVIES.push(m); });
   }
 
@@ -358,7 +446,7 @@
   function posterCardHTML(m) {
     var meta = [m.year, m.quality || (m.mins ? m.mins + " min" : "")].filter(Boolean).join(" · ");
     return '<div class="poster-card" onclick=\'openCinemaPlayer(' + JSON.stringify(m.id) + ')\'>' +
-      '<img src="' + esc(m.poster) + '" alt="" loading="lazy" />' +
+      '<img src="' + esc(m.poster) + '" alt="" loading="lazy" data-fb="' + esc(m.posterFb || "") + '" data-fb2="' + esc(m.posterFb2 || "") + '" onerror="var f=this.dataset.fb;if(f){this.dataset.fb=this.dataset.fb2||\'\';this.src=f;}else{this.onerror=null;}" />' +
       '<div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/10 to-transparent"></div>' +
       '<div class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-obsidian/80 border border-white/15 font-mono text-[10px] text-sapphire-ice">' +
         esc(m.rating || "HD") + "</div>" +
