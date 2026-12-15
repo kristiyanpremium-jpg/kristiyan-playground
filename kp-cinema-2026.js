@@ -1,0 +1,396 @@
+/* KRISTIYAN — Cinéma 2025/2026 (module autonome)
+   Ajoute 42 titres récents au catalogue BUILTIN_MOVIES et ouvre un lecteur
+   multi-sources (résolution IMDb + 4 fournisseurs) sans toucher au player
+   maison utilisé par les films MP4. */
+(function () {
+  "use strict";
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function svgPoster(title, year, hue, w, h) {
+    var t = esc(title).toUpperCase();
+    var words = t.split(" "), lines = [], line = "";
+    for (var i = 0; i < words.length; i++) {
+      if ((line + " " + words[i]).trim().length > 14 && line) { lines.push(line.trim()); line = words[i]; }
+      else line = (line + " " + words[i]).trim();
+    }
+    if (line) lines.push(line);
+    lines = lines.slice(0, 4);
+
+    var text = lines.map(function (l, k) {
+      return '<text x="' + w / 2 + '" y="' + (h * 0.58 + k * (h * 0.075)) + '" text-anchor="middle" ' +
+        'font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="' + Math.round(w * 0.09) + '" ' +
+        'fill="#f8fafc" letter-spacing="1">' + l + "</text>";
+    }).join("");
+
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="hsl(' + hue + ',72%,18%)"/>' +
+      '<stop offset="55%" stop-color="hsl(' + ((hue + 28) % 360) + ',80%,32%)"/>' +
+      '<stop offset="100%" stop-color="hsl(' + ((hue + 60) % 360) + ',85%,12%)"/></linearGradient>' +
+      '<radialGradient id="r" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="rgba(255,255,255,0.28)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>' +
+      '<rect width="' + w + '" height="' + h + '" fill="url(#g)"/>' +
+      '<rect width="' + w + '" height="' + h + '" fill="url(#r)"/>' +
+      '<circle cx="' + w * 0.82 + '" cy="' + h * 0.2 + '" r="' + w * 0.28 + '" fill="rgba(255,255,255,0.06)"/>' +
+      '<rect x="' + w * 0.08 + '" y="' + h * 0.08 + '" width="' + w * 0.84 + '" height="' + h * 0.84 + '" fill="none" stroke="rgba(255,255,255,0.14)"/>' +
+      text +
+      '<text x="' + w / 2 + '" y="' + (h * 0.88) + '" text-anchor="middle" font-family="ui-monospace,monospace" font-size="' + Math.round(w * 0.05) + '" fill="rgba(191,219,254,0.85)" letter-spacing="4">' + (year || "") + "</text></svg>";
+
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  var RECENT = [
+    { id: "r-superman", t: "Superman", y: 2025, r: "7.4", d: 130, g: ["Nouveautés", "Action"], f: true, s: "Un héros revenu trop tôt dans un monde qui doute encore de lui doit choisir entre héritage et avenir." },
+    { id: "r-sinners", t: "Sinners", y: 2025, r: "7.7", d: 137, g: ["Nouveautés", "Horreur"], f: true, s: "Deux frères ouvrent un club dans le Mississippi des années 30 et réveillent bien plus que la musique." },
+    { id: "r-f1", t: "F1", y: 2025, r: "7.6", d: 155, g: ["Nouveautés", "Sport"], f: true, s: "Un pilote vétéran reprend le volant pour ramener une écurie au sommet avant que la piste ne décide pour lui." },
+    { id: "r-weapons", t: "Weapons", y: 2025, r: "7.4", d: 128, g: ["Nouveautés", "Horreur"], s: "Dix-sept enfants disparaissent la même nuit. Une ville entière cherche un coupable logique." },
+    { id: "r-minecraft", t: "A Minecraft Movie", y: 2025, r: "6.1", d: 101, g: ["Nouveautés", "Aventure"], s: "Quatre inconnus traversent un portail et doivent apprendre à construire pour rentrer." },
+    { id: "r-fantastic4", t: "Fantastic Four: First Steps", y: 2025, r: "7.1", d: 124, g: ["Nouveautés", "Action"], s: "La première famille de héros affronte une menace cosmique dans un monde rétro-futuriste." },
+    { id: "r-thunderbolts", t: "Thunderbolts", y: 2025, r: "7.2", d: 126, g: ["Nouveautés", "Action"], s: "Des anti-héros mal assortis sont envoyés sur une mission que personne n'assume." },
+    { id: "r-jurassic", t: "Jurassic World Rebirth", y: 2025, r: "6.2", d: 133, g: ["Nouveautés", "Aventure"], s: "Une expédition clandestine vise les dernières créatures d'un écosystème interdit." },
+    { id: "r-lilo", t: "Lilo & Stitch", y: 2025, r: "6.8", d: 108, g: ["Nouveautés", "Famille"], s: "Une petite fille et un extraterrestre cassé trouvent exactement la famille qu'il leur fallait." },
+    { id: "r-zootopia2", t: "Zootopia 2", y: 2025, r: "7.3", d: 108, g: ["Nouveautés", "Animation"], f: true, s: "Judy et Nick enquêtent sur un nouveau prédateur dans une ville qui n'a pas fini de se diviser." },
+    { id: "r-wicked2", t: "Wicked: For Good", y: 2025, r: "7.5", d: 137, g: ["Nouveautés", "Musical"], s: "Les deux sorcières choisissent leur camp, et Oz ne s'en remettra pas." },
+    { id: "r-tron", t: "Tron: Ares", y: 2025, r: "6.0", d: 119, g: ["Nouveautés", "Sci-Fi"], s: "Un programme franchit la frontière et décide que la grille ne suffit plus." },
+    { id: "r-predator", t: "Predator: Badlands", y: 2025, r: "7.0", d: 107, g: ["Nouveautés", "Sci-Fi"], s: "Un chasseur rejeté par les siens traque sur une planète qui ne pardonne rien." },
+    { id: "r-runningman", t: "The Running Man", y: 2025, r: "6.6", d: 133, g: ["Nouveautés", "Action"], s: "Un homme désespéré devient le gibier d'une émission regardée par la planète entière." },
+    { id: "r-nysm3", t: "Now You See Me 3", y: 2025, r: "6.2", d: 122, g: ["Nouveautés", "Thriller"], s: "Les illusionnistes reviennent pour un braquage dont le public ignore qu'il y participe." },
+    { id: "r-fnaf2", t: "Five Nights at Freddy's 2", y: 2025, r: "5.9", d: 104, g: ["Nouveautés", "Horreur"], s: "La pizzeria rouvre. Les animatroniques aussi." },
+    { id: "r-28years", t: "28 Years Later", y: 2025, r: "7.0", d: 115, g: ["Nouveautés", "Horreur"], s: "Trois décennies après le virus, une île tient encore. Pas pour longtemps." },
+    { id: "r-mission", t: "Mission: Impossible - The Final Reckoning", y: 2025, r: "7.3", d: 169, g: ["Nouveautés", "Action"], s: "La dernière course contre une intelligence qui a déjà gagné la première manche." },
+    { id: "r-avatar3", t: "Avatar: Fire and Ash", y: 2025, r: "7.8", d: 192, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Une nouvelle tribu entre dans la guerre et Pandora change de visage." },
+    { id: "r-dragon", t: "How to Train Your Dragon", y: 2025, r: "6.9", d: 125, g: ["Nouveautés", "Aventure"], s: "Un village de vikings apprend que le monstre est un voisin." },
+    { id: "r-avengers", t: "Avengers: Doomsday", y: 2026, r: "8.0", d: 165, g: ["Nouveautés", "Action"], f: true, s: "Les héros restants se rassemblent contre une intelligence qui porte le visage de leur pire échec." },
+    { id: "r-mandalorian", t: "The Mandalorian and Grogu", y: 2026, r: "7.6", d: 130, g: ["Nouveautés", "Sci-Fi"], s: "Un chasseur et son enfant traversent une galaxie qui n'a plus de place pour eux." },
+    { id: "r-toy5", t: "Toy Story 5", y: 2026, r: "7.4", d: 100, g: ["Nouveautés", "Animation"], s: "Les jouets affrontent une rivale qui n'a pas besoin d'eux." },
+    { id: "r-shrek5", t: "Shrek 5", y: 2026, r: "7.0", d: 95, g: ["Nouveautés", "Animation"], s: "L'ogre le plus célèbre du marais découvre que ses enfants ont des idées." },
+    { id: "r-dune3", t: "Dune: Part Three", y: 2026, r: "8.4", d: 170, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Le désert tient ses promesses, et l'empire apprend ce qu'elles coûtent." },
+    { id: "r-spiderman", t: "Spider-Man: Brand New Day", y: 2026, r: "7.7", d: 135, g: ["Nouveautés", "Action"], s: "Un héros sans nom recommence à zéro dans une ville qui l'a oublié." },
+    { id: "r-minions3", t: "Minions 3", y: 2026, r: "6.4", d: 90, g: ["Nouveautés", "Animation"], s: "Les petits jaunes trouvent un nouveau patron, et c'est une erreur de plus." },
+    { id: "r-moana", t: "Moana (Live Action)", y: 2026, r: "7.1", d: 120, g: ["Nouveautés", "Aventure"], s: "La mer appelle encore, cette fois avec des visages réels." },
+    { id: "r-odyssey", t: "The Odyssey", y: 2026, r: "8.2", d: 175, g: ["Nouveautés", "Aventure"], f: true, s: "Un roi met vingt ans à rentrer chez lui et une vie à comprendre pourquoi." },
+    { id: "r-streetfighter", t: "Street Fighter", y: 2026, r: "6.5", d: 125, g: ["Nouveautés", "Action"], s: "Un tournoi mondial cache une guerre privée entre deux empires du crime." },
+    { id: "r-motu", t: "Masters of the Universe", y: 2026, r: "6.7", d: 130, g: ["Nouveautés", "Action"], s: "Un prince exilé réclame son trône et son épée." },
+    { id: "r-mk2", t: "Mortal Kombat II", y: 2026, r: "6.6", d: 115, g: ["Nouveautés", "Action"], s: "Le tournoi continue, et cette fois personne ne rentre sans cicatrice." },
+    { id: "r-mario2", t: "The Super Mario Galaxy Movie", y: 2026, r: "7.2", d: 98, g: ["Nouveautés", "Animation"], s: "Deux frères plombiers traversent un système solaire entier de champignons." },
+    { id: "r-hailmary", t: "Project Hail Mary", y: 2026, r: "8.1", d: 140, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Un professeur se réveille seul, très loin, avec la formule qui peut sauver le soleil." },
+    { id: "r-scream7", t: "Scream 7", y: 2026, r: "6.3", d: 115, g: ["Nouveautés", "Horreur"], s: "La petite ville recommence. Le masque aussi." },
+    { id: "r-28years2", t: "28 Years Later: The Bone Temple", y: 2026, r: "7.1", d: 120, g: ["Nouveautés", "Horreur"], s: "Le sanctuaire a ses propres règles, et ses propres prisonniers." },
+    { id: "r-hunger", t: "The Hunger Games: Sunrise on the Reaping", y: 2026, r: "7.5", d: 145, g: ["Nouveautés", "Sci-Fi"], s: "Une récolte plus jeune, et un jeu qui n'oublie personne." },
+    { id: "r-bride", t: "The Bride!", y: 2026, r: "6.8", d: 130, g: ["Nouveautés", "Horreur"], s: "Une créature faite de morceaux choisit ce qu'elle veut être." },
+    { id: "r-mercy", t: "Mercy", y: 2026, r: "6.5", d: 110, g: ["Nouveautés", "Thriller"], s: "Une IA de surveillance doit décider, en quatre-vingt-dix minutes, qui est coupable." },
+    { id: "r-practical", t: "Practical Magic 2", y: 2026, r: "6.9", d: 120, g: ["Nouveautés", "Fantastique"], s: "Les sœurs Owens reviennent avec une malédiction qu'elles croyaient enterrée." },
+    { id: "r-coyote", t: "Coyote vs. Acme", y: 2026, r: "7.0", d: 100, g: ["Nouveautés", "Animation"], s: "Un coyote poursuit enfin son procès, et le studio doit répondre de tout." },
+    { id: "r-iceage", t: "Ice Age 6", y: 2026, r: "6.2", d: 92, g: ["Nouveautés", "Animation"], s: "La bande repart, la banquise casse, le gland reste introuvable." }
+  ];
+
+  var MODEL = RECENT.map(function (m, i) {
+    var hue = (i * 37 + 205) % 360;
+    return {
+      id: m.id, title: m.t, year: m.y, rating: m.r, mins: m.d,
+      runtime: Math.floor(m.d / 60) + "h " + (m.d % 60 < 10 ? "0" : "") + (m.d % 60),
+      quality: m.y === 2026 ? "WEB 4K" : "WEB 1080p",
+      mode: "embed", genres: m.g, featured: Boolean(m.f), synopsis: m.s,
+      poster: svgPoster(m.t, m.y, hue, 400, 600),
+      backdrop: svgPoster(m.t, m.y, hue, 1400, 700),
+      isOwner: false, visibility: "public", isRecent: true
+    };
+  });
+
+  function injectMovies() {
+    if (typeof BUILTIN_MOVIES === "undefined") return;
+    var known = {};
+    BUILTIN_MOVIES.forEach(function (m) { known[m.id] = 1; });
+    MODEL.forEach(function (m) { if (!known[m.id]) BUILTIN_MOVIES.push(m); });
+  }
+
+  /* ------------------------------------------------------------- lecteur -- */
+
+  var PROVIDERS = [
+    { id: "vidsrc", name: "VidSrc", url: function (imdb) { return "https://vidsrc.xyz/embed/movie?imdb=" + imdb; } },
+    { id: "vidsrc-to", name: "VidSrc.to", url: function (imdb) { return "https://vidsrc.to/embed/movie/" + imdb; } },
+    { id: "2embed", name: "2Embed", url: function (imdb) { return "https://www.2embed.cc/embed/" + imdb; } },
+    { id: "autoembed", name: "AutoEmbed", url: function (imdb) { return "https://player.autoembed.cc/embed/movie/" + imdb; } }
+  ];
+
+  var provider = localStorage.getItem("kp_provider_v1") || "vidsrc";
+  var overlay = null, currentMovie = null, imdbCache = {};
+
+  function relayBase() {
+    try {
+      if (typeof proxyOriginBase === "function") return String(proxyOriginBase()).replace(/\/+$/, "");
+    } catch (e) {}
+    return "";
+  }
+
+  function buildOverlay() {
+    if (overlay) return overlay;
+    overlay = document.createElement("div");
+    overlay.id = "kpEmbedOverlay";
+    overlay.className = "hidden fixed inset-0 z-[95] bg-[#03050A]/97 backdrop-blur-xl flex flex-col p-3 sm:p-6";
+    overlay.innerHTML =
+      '<div class="w-full max-w-6xl mx-auto flex items-center justify-between gap-2 mb-3">' +
+      '<div class="min-w-0"><div id="kpEmbedTitle" class="font-display font-bold text-lg text-white truncate">Film</div>' +
+      '<div id="kpEmbedMeta" class="font-mono text-[11px] text-steel">source</div></div>' +
+      '<div class="flex items-center gap-1.5 shrink-0">' +
+      '<select id="kpEmbedProvider" class="bg-gunmetal border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"></select>' +
+      '<button id="kpEmbedProxy" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-sapphire-ice" title="Passer par le relais Ultraviolet">UV</button>' +
+      '<button id="kpEmbedTab" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-white">↗ Onglet</button>' +
+      '<button id="kpEmbedClose" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-rose-200">✕</button>' +
+      "</div></div>" +
+      '<div class="w-full max-w-6xl mx-auto flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/15 bg-black relative">' +
+      '<iframe id="kpEmbedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" class="w-full h-full border-0"></iframe>' +
+      '<div id="kpEmbedStatus" class="absolute inset-0 hidden flex-col items-center justify-center gap-3 bg-black/85 text-center px-6"></div>' +
+      "</div>" +
+      '<div class="w-full max-w-6xl mx-auto mt-2 flex flex-wrap items-center gap-3 font-mono text-[11px] text-steel">' +
+      '<span>Écran noir ?</span>' +
+      '<a id="kpEmbedDdg" target="_blank" rel="noopener" class="text-sapphire-ice hover:underline">DuckDuckGo ↗</a>' +
+      '<a id="kpEmbedBrave" target="_blank" rel="noopener" class="text-sapphire-ice hover:underline">Brave ↗</a>' +
+      '<a id="kpEmbedGoogle" target="_blank" rel="noopener" class="text-sapphire-ice hover:underline">Google ↗</a>' +
+      '<span class="ml-auto">Bascule de source si le fournisseur est down.</span></div>';
+    document.body.appendChild(overlay);
+
+    var sel = overlay.querySelector("#kpEmbedProvider");
+    sel.innerHTML = PROVIDERS.map(function (p) {
+      return '<option value="' + p.id + '"' + (p.id === provider ? " selected" : "") + ">" + p.name + "</option>";
+    }).join("");
+    sel.addEventListener("change", function () {
+      provider = sel.value;
+      localStorage.setItem("kp_provider_v1", provider);
+      if (currentMovie) load(currentMovie);
+    });
+
+    overlay.querySelector("#kpEmbedClose").addEventListener("click", closeEmbed);
+    overlay.querySelector("#kpEmbedTab").addEventListener("click", function () {
+      var src = overlay.querySelector("#kpEmbedFrame").src;
+      if (src && src !== "about:blank") window.open(src, "_blank", "noopener");
+    });
+    overlay.querySelector("#kpEmbedProxy").addEventListener("click", function () {
+      useUv = !useUv;
+      overlay.querySelector("#kpEmbedProxy").classList.toggle("nav-pill-active", useUv);
+      if (currentMovie) load(currentMovie);
+    });
+    return overlay;
+  }
+
+  var useUv = false;
+
+  function status(html) {
+    var s = overlay.querySelector("#kpEmbedStatus");
+    s.innerHTML = html;
+    s.classList.remove("hidden");
+    s.classList.add("flex");
+  }
+  function clearStatus() {
+    var s = overlay.querySelector("#kpEmbedStatus");
+    s.classList.add("hidden");
+    s.classList.remove("flex");
+  }
+
+  async function resolveImdb(m) {
+    if (m.imdb) return m.imdb;
+    if (imdbCache[m.id]) return imdbCache[m.id];
+    var key = "kp_imdb_" + m.id;
+    try {
+      var hit = localStorage.getItem(key);
+      if (hit) { imdbCache[m.id] = hit; return hit; }
+    } catch (e) {}
+    try {
+      var q = encodeURIComponent(m.title + " " + (m.year || ""));
+      var res = await fetch("https://v2.sg.media-imdb.com/suggestion/x/" + q + ".json", { cache: "no-store" });
+      var data = await res.json();
+      var list = (data && data.d) || [];
+      var best = list.find(function (x) {
+        return x.id && x.id.indexOf("tt") === 0 && (!x.y || Math.abs((x.y || 0) - (m.year || 0)) <= 1);
+      }) || list.find(function (x) { return x.id && x.id.indexOf("tt") === 0; });
+      if (best) {
+        try { localStorage.setItem(key, best.id); } catch (e) {}
+        imdbCache[m.id] = best.id;
+        return best.id;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function load(m) {
+    currentMovie = m;
+    overlay.querySelector("#kpEmbedTitle").textContent = m.title + " (" + (m.year || "") + ")";
+    overlay.querySelector("#kpEmbedMeta").textContent = "résolution…";
+    status('<div class="font-mono text-xs text-sapphire-ice">Résolution IMDb…</div>');
+
+    var imdb = await resolveImdb(m);
+    if (!imdb) {
+      overlay.querySelector("#kpEmbedMeta").textContent = "aucune correspondance";
+      status('<div class="font-display font-bold text-lg text-white">Source introuvable</div>' +
+        '<div class="font-mono text-xs text-steel">Titre non résolu sur IMDb. Les moteurs de recherche ci-dessous restent ouverts.</div>');
+      return;
+    }
+
+    var p = PROVIDERS.find(function (x) { return x.id === provider; }) || PROVIDERS[0];
+    var url = p.url(imdb);
+    var final = url;
+
+    if (useUv && typeof proxyUrlFor === "function") {
+      try {
+        final = proxyUrlFor(url);
+      } catch (e) {
+        status('<div class="font-mono text-xs text-amber-300">Relais indisponible : ' + esc(e.message) + "</div>");
+      }
+    }
+
+    overlay.querySelector("#kpEmbedMeta").textContent = p.name + " • " + imdb + (useUv ? " • UV" : "");
+    overlay.querySelector("#kpEmbedFrame").src = final;
+
+    var q = encodeURIComponent(m.title + " " + (m.year || "") + " streaming");
+    overlay.querySelector("#kpEmbedDdg").href = "https://duckduckgo.com/?q=" + q;
+    overlay.querySelector("#kpEmbedBrave").href = "https://search.brave.com/search?q=" + q;
+    overlay.querySelector("#kpEmbedGoogle").href = "https://www.google.com/search?q=" + q;
+
+    setTimeout(clearStatus, 1500);
+  }
+
+  function openEmbed(id) {
+    var list = getVisibleMovies();
+    var m = list.find(function (x) { return x.id === id; });
+    if (!m) return;
+    var ov = buildOverlay();
+    ov.classList.remove("hidden");
+    load(m);
+  }
+
+  function closeEmbed() {
+    if (!overlay) return;
+    overlay.querySelector("#kpEmbedFrame").src = "about:blank";
+    overlay.classList.add("hidden");
+    currentMovie = null;
+  }
+
+  window.kpOpenEmbed = openEmbed;
+  window.kpCloseEmbed = closeEmbed;
+
+  /* ------------------------------------------------------ player override -- */
+
+  var original = window.openCinemaPlayer;
+  window.openCinemaPlayer = function (id, resumeSec) {
+    var list = (typeof getVisibleMovies === "function") ? getVisibleMovies() : [];
+    var m = list.find(function (x) { return x.id === id; });
+    if (!m) return;
+    if (m.mode === "embed" || m.isRecent) return openEmbed(id);
+    if (typeof original === "function") return original.call(window, id, resumeSec || 0);
+  };
+
+  /* ------------------------------------------------------------ catalogue -- */
+
+  function posterCardHTML(m) {
+    var meta = [m.year, m.quality || (m.mins ? m.mins + " min" : "")].filter(Boolean).join(" · ");
+    return '<div class="poster-card" onclick=\'openCinemaPlayer(' + JSON.stringify(m.id) + ')\'>' +
+      '<img src="' + esc(m.poster) + '" alt="" loading="lazy" />' +
+      '<div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/10 to-transparent"></div>' +
+      '<div class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-obsidian/80 border border-white/15 font-mono text-[10px] text-sapphire-ice">' +
+        esc(m.rating || "HD") + "</div>" +
+      '<div class="absolute inset-x-0 bottom-0 p-2.5 space-y-0.5">' +
+        '<div class="font-display font-bold text-xs text-white leading-tight line-clamp-2">' + esc(m.title) + "</div>" +
+        '<div class="font-mono text-[10px] text-steel truncate">' + esc(meta) + "</div>" +
+      "</div></div>";
+  }
+
+  window.renderCinemaFilters = function () {
+    var pills = ["Tous", "Nouveautés", "Tendances", "Sci-Fi", "Animation", "Action", "Horreur", "Classiques", "Ma Liste"];
+    if (typeof isDevAccess === "function" && isDevAccess()) pills.push("🔒 Coffre Privé");
+    var el = document.getElementById("cinemaFilterPills");
+    if (!el) return;
+    el.innerHTML = pills.map(function (p) {
+      return '<button onclick="cinemaFilter=' + JSON.stringify(p) + '; renderCinemaFilters(); renderCinemaCatalog()" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ' +
+        (cinemaFilter === p ? "nav-pill-active text-white" : "btn-glass text-steel hover:text-white") + '">' + p + "</button>";
+    }).join("");
+  };
+
+  window.renderCinemaCatalog = function () {
+    var container = document.getElementById("cinemaCatalog");
+    if (!container) return;
+    var all = getVisibleMovies();
+
+    if (cinemaFilter !== "Tous") {
+      var playlist = null;
+      try {
+        if (cinemaFilter.indexOf("Playlist : ") === 0) {
+          playlist = (customPlaylists || []).find(function (p) { return "Playlist : " + p.name === cinemaFilter; });
+        }
+      } catch (e) {}
+      var filtered = all.filter(function (m) {
+        if (playlist) return playlist.ids.indexOf(m.id) !== -1;
+        if (cinemaFilter === "Ma Liste") return watchlist.indexOf(m.id) !== -1;
+        if (cinemaFilter === "🔒 Coffre Privé") return m.isOwner;
+        return (m.genres || []).indexOf(cinemaFilter) !== -1;
+      });
+      container.innerHTML =
+        '<div class="space-y-4"><h2 class="font-display font-bold text-2xl text-white">' + cinemaFilter +
+        ' <span class="font-mono text-xs text-steel ml-2">(' + filtered.length + ")</span></h2>" +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">' +
+        (filtered.length ? filtered.map(posterCardHTML).join("") : '<div class="col-span-full py-10 text-center text-steel text-sm">Aucun film dans cette catégorie.</div>') +
+        "</div></div>";
+      return;
+    }
+
+    var recent = all.filter(function (m) { return (m.genres || []).indexOf("Nouveautés") !== -1; })
+      .sort(function (a, b) { return (b.year || 0) - (a.year || 0); });
+
+    var resume = [];
+    try {
+      resume = (continueWatching || []).map(function (c) {
+        var m = all.find(function (x) { return x.id === c.id; });
+        return m ? { m: m, t: c.t, d: c.d } : null;
+      }).filter(Boolean);
+    } catch (e) {}
+
+    var rowHTML = function (title, items, wide) {
+      if (!items.length) return "";
+      return '<div class="space-y-3"><h2 class="font-display font-bold text-xl text-white">' + title + "</h2>" +
+        '<div class="flex gap-4 overflow-x-auto no-scrollbar pb-2">' +
+        items.map(function (m) {
+          return '<div class="shrink-0 ' + (wide ? "w-[240px]" : "w-[150px] sm:w-[176px]") + '">' + posterCardHTML(m) + "</div>";
+        }).join("") + "</div></div>";
+    };
+
+    container.innerHTML =
+      (resume.length
+        ? '<div class="space-y-3"><h2 class="font-display font-bold text-xl text-white">Reprendre</h2><div class="flex gap-4 overflow-x-auto no-scrollbar pb-2">' +
+          resume.map(function (x) {
+            var pct = Math.min(98, Math.max(5, Math.round((x.t / (x.d || 600)) * 100)));
+            return '<div onclick="openCinemaPlayer(' + JSON.stringify(x.m.id) + "," + Math.floor(x.t) + ')" class="poster-card shrink-0 w-64 aspect-video cursor-pointer">' +
+              '<img src="' + (x.m.backdrop || x.m.poster) + '" class="absolute inset-0 w-full h-full object-cover opacity-75" />' +
+              '<div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>' +
+              '<div class="absolute inset-x-0 bottom-0 p-3"><div class="font-display font-bold text-xs text-white truncate mb-1">' + esc(x.m.title) + "</div>" +
+              '<div class="h-1 bg-white/20 rounded-full overflow-hidden"><div class="h-full bg-sapphire-glow" style="width:' + pct + '%"></div></div></div></div>';
+          }).join("") + "</div></div>"
+        : "") +
+      rowHTML("🔥 Nouveautés 2025 – 2026", recent) +
+      rowHTML("Sci-Fi & Cyber Noir", all.filter(function (m) { return (m.genres || []).indexOf("Sci-Fi") !== -1; })) +
+      rowHTML("Animation 4K", all.filter(function (m) { return (m.genres || []).indexOf("Animation") !== -1; })) +
+      rowHTML("Classiques restaurés", all.filter(function (m) { return (m.genres || []).indexOf("Classiques") !== -1; }));
+  };
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (overlay && !overlay.classList.contains("hidden")) {
+      e.stopPropagation();
+      closeEmbed();
+    }
+  }, true);
+
+  /* ------------------------------------------------------------------ boot -- */
+
+  function refresh() {
+    injectMovies();
+    try {
+      if (typeof renderCinemaFilters === "function") renderCinemaFilters();
+      if (typeof renderCinemaCatalog === "function") renderCinemaCatalog();
+      if (typeof renderHero === "function") renderHero();
+    } catch (e) {}
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refresh);
+  else refresh();
+})();

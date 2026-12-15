@@ -1,0 +1,22 @@
+# Cloudflare Pages / Netlify headers
+# Cross-origin isolation for the Unity/WASM cabinets only. The site root stays
+# unisolated so the Ultraviolet service worker keeps working.
+
+/Games/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Resource-Policy: cross-origin
+
+/Games/coi-serviceworker.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /Games/
+
+/admin.html
+  X-Frame-Options: DENY
+
+/agent.html
+  Cache-Control: no-store
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
