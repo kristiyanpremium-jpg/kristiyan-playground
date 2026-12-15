@@ -95,7 +95,20 @@ const SHIM = `<script data-kp-adguard="1">(function(){
   function bad(u){ try{ var h=new URL(String(u),location.href).hostname.replace(/^www\\./,""); }catch(e){ return false; }
     return H.some(function(b){ return h===b||h.endsWith("."+b); }); }
   var open=window.open;
-  window.open=function(u){ if(bad(u)){ try{console.debug("[ad] popup blocked",u)}catch(e){} return null; } return open.apply(window,arguments); };
+  /* Popunders : le lecteur est charge sans sandbox (sinon vidlink/vidsrc refusent
+     de lire), donc on ne peut plus compter sur les attributs de l'iframe. Le
+     garde court dans la page du lecteur : plus aucune fenetre ne s'ouvre.
+     On renvoie un objet factice plutot que null, pour que les appels du type
+     popup.close()/popup.focus() ne cassent pas la lecture. */
+  function fakeWin(){ var w={closed:true,close:function(){},focus:function(){},blur:function(){},postMessage:function(){},location:{href:"about:blank",assign:function(){},replace:function(){}},document:{write:function(){},close:function(){}},moveTo:function(){},resizeTo:function(){}}; return w; }
+  window.open=function(u){ try{ console.debug("[ad] popup blocked",u); }catch(e){} return fakeWin(); };
+  /* target="_blank" contourne window.open : on intercepte le clic en capture. */
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a[target]") : null;
+    if(!a) return;
+    var href=a.getAttribute("href")||"";
+    if(bad(href)||a.target==="_blank"){ e.preventDefault(); e.stopPropagation(); try{ console.debug("[ad] click blocked",href); }catch(err){} }
+  },true);
   if(window.fetch){ var f=window.fetch;
     window.fetch=function(i,init){ var u=typeof i==="string"?i:(i&&i.url); if(bad(u)) return Promise.resolve(new Response("",{status:204,statusText:"No Content"})); return f.apply(window,arguments); }; }
   var XO=XMLHttpRequest.prototype.open, XS=XMLHttpRequest.prototype.send;
