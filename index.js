@@ -95,19 +95,33 @@ const SHIM = `<script data-kp-adguard="1">(function(){
   function bad(u){ try{ var h=new URL(String(u),location.href).hostname.replace(/^www\\./,""); }catch(e){ return false; }
     return H.some(function(b){ return h===b||h.endsWith("."+b); }); }
   var open=window.open;
-  /* Popunders : le lecteur est charge sans sandbox (sinon vidlink/vidsrc refusent
-     de lire), donc on ne peut plus compter sur les attributs de l'iframe. Le
-     garde court dans la page du lecteur : plus aucune fenetre ne s'ouvre.
-     On renvoie un objet factice plutot que null, pour que les appels du type
-     popup.close()/popup.focus() ne cassent pas la lecture. */
+  /* Les applications Next.js (vidlink) fabriquent une URL absolue a partir de
+     <base> puis la passent a history.replaceState : origine differente,
+     SecurityError, et l'ecran d'erreur remplace le lecteur. On reecrit l'URL
+     en chemin relatif, ce qui garde l'historique coherent pour le site. */
+  try{ ["pushState","replaceState"].forEach(function(m){
+    var orig=history[m];
+    history[m]=function(s,t,u){
+      if(u){ try{ var abs=new URL(String(u),document.baseURI); if(abs.origin!==location.origin) u=abs.pathname+abs.search+abs.hash; }catch(e){} }
+      return orig.call(history, s, t, u);
+    };
+  }); }catch(e){}
+  /* Popunders : le lecteur est charge sans sandbox, donc on ne peut plus compter
+     sur les attributs de l'iframe. Le garde court dans la page du lecteur.
+     window.open renvoie une fenetre inerte, pour que popup.close() des lecteurs
+     ne casse pas la lecture. */
   function fakeWin(){ var w={closed:true,close:function(){},focus:function(){},blur:function(){},postMessage:function(){},location:{href:"about:blank",assign:function(){},replace:function(){}},document:{write:function(){},close:function(){}},moveTo:function(){},resizeTo:function(){}}; return w; }
-  window.open=function(u){ try{ console.debug("[ad] popup blocked",u); }catch(e){} return fakeWin(); };
-  /* target="_blank" contourne window.open : on intercepte le clic en capture. */
+  window.open=function(u){
+    if(bad(u)){ try{ console.debug("[ad] popup blocked",u); }catch(e){} return fakeWin(); }
+    return open.apply(window,arguments);
+  };
+  /* target="_blank" contourne window.open : on neutralise le clic, sans
+     stopPropagation, sinon on casse les gestionnaires de clic du lecteur. */
   document.addEventListener("click",function(e){
     var a=e.target&&e.target.closest?e.target.closest("a[target]") : null;
     if(!a) return;
     var href=a.getAttribute("href")||"";
-    if(bad(href)||a.target==="_blank"){ e.preventDefault(); e.stopPropagation(); try{ console.debug("[ad] click blocked",href); }catch(err){} }
+    if(bad(href)){ e.preventDefault(); try{ console.debug("[ad] click blocked",href); }catch(err){} }
   },true);
   if(window.fetch){ var f=window.fetch;
     window.fetch=function(i,init){ var u=typeof i==="string"?i:(i&&i.url); if(bad(u)) return Promise.resolve(new Response("",{status:204,statusText:"No Content"})); return f.apply(window,arguments); }; }
