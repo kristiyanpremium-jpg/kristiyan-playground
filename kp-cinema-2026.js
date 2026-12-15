@@ -42,55 +42,55 @@
   }
 
   var RECENT = [
-    { id: "r-superman", t: "Superman", y: 2025, r: "7.4", d: 130, g: ["Nouveautés", "Action"], f: true, s: "Un héros revenu trop tôt dans un monde qui doute encore de lui doit choisir entre héritage et avenir." },
-    { id: "r-sinners", t: "Sinners", y: 2025, r: "7.7", d: 137, g: ["Nouveautés", "Horreur"], f: true, s: "Deux frères ouvrent un club dans le Mississippi des années 30 et réveillent bien plus que la musique." },
-    { id: "r-f1", t: "F1", y: 2025, r: "7.6", d: 155, g: ["Nouveautés", "Sport"], f: true, s: "Un pilote vétéran reprend le volant pour ramener une écurie au sommet avant que la piste ne décide pour lui." },
-    { id: "r-weapons", t: "Weapons", y: 2025, r: "7.4", d: 128, g: ["Nouveautés", "Horreur"], s: "Dix-sept enfants disparaissent la même nuit. Une ville entière cherche un coupable logique." },
-    { id: "r-minecraft", t: "A Minecraft Movie", y: 2025, r: "6.1", d: 101, g: ["Nouveautés", "Aventure"], s: "Quatre inconnus traversent un portail et doivent apprendre à construire pour rentrer." },
-    { id: "r-fantastic4", t: "Fantastic Four: First Steps", y: 2025, r: "7.1", d: 124, g: ["Nouveautés", "Action"], s: "La première famille de héros affronte une menace cosmique dans un monde rétro-futuriste." },
-    { id: "r-thunderbolts", t: "Thunderbolts", y: 2025, r: "7.2", d: 126, g: ["Nouveautés", "Action"], s: "Des anti-héros mal assortis sont envoyés sur une mission que personne n'assume." },
-    { id: "r-jurassic", t: "Jurassic World Rebirth", y: 2025, r: "6.2", d: 133, g: ["Nouveautés", "Aventure"], s: "Une expédition clandestine vise les dernières créatures d'un écosystème interdit." },
-    { id: "r-lilo", t: "Lilo & Stitch", y: 2025, r: "6.8", d: 108, g: ["Nouveautés", "Famille"], s: "Une petite fille et un extraterrestre cassé trouvent exactement la famille qu'il leur fallait." },
-    { id: "r-zootopia2", t: "Zootopia 2", y: 2025, r: "7.3", d: 108, g: ["Nouveautés", "Animation"], f: true, s: "Judy et Nick enquêtent sur un nouveau prédateur dans une ville qui n'a pas fini de se diviser." },
-    { id: "r-wicked2", t: "Wicked: For Good", y: 2025, r: "7.5", d: 137, g: ["Nouveautés", "Musical"], s: "Les deux sorcières choisissent leur camp, et Oz ne s'en remettra pas." },
-    { id: "r-tron", t: "Tron: Ares", y: 2025, r: "6.0", d: 119, g: ["Nouveautés", "Sci-Fi"], s: "Un programme franchit la frontière et décide que la grille ne suffit plus." },
-    { id: "r-predator", t: "Predator: Badlands", y: 2025, r: "7.0", d: 107, g: ["Nouveautés", "Sci-Fi"], s: "Un chasseur rejeté par les siens traque sur une planète qui ne pardonne rien." },
-    { id: "r-runningman", t: "The Running Man", y: 2025, r: "6.6", d: 133, g: ["Nouveautés", "Action"], s: "Un homme désespéré devient le gibier d'une émission regardée par la planète entière." },
-    { id: "r-nysm3", t: "Now You See Me 3", y: 2025, r: "6.2", d: 122, g: ["Nouveautés", "Thriller"], s: "Les illusionnistes reviennent pour un braquage dont le public ignore qu'il y participe." },
-    { id: "r-fnaf2", t: "Five Nights at Freddy's 2", y: 2025, r: "5.9", d: 104, g: ["Nouveautés", "Horreur"], s: "La pizzeria rouvre. Les animatroniques aussi." },
-    { id: "r-28years", t: "28 Years Later", y: 2025, r: "7.0", d: 115, g: ["Nouveautés", "Horreur"], s: "Trois décennies après le virus, une île tient encore. Pas pour longtemps." },
-    { id: "r-mission", t: "Mission: Impossible - The Final Reckoning", y: 2025, r: "7.3", d: 169, g: ["Nouveautés", "Action"], s: "La dernière course contre une intelligence qui a déjà gagné la première manche." },
-    { id: "r-avatar3", t: "Avatar: Fire and Ash", y: 2025, r: "7.8", d: 192, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Une nouvelle tribu entre dans la guerre et Pandora change de visage." },
-    { id: "r-dragon", t: "How to Train Your Dragon", y: 2025, r: "6.9", d: 125, g: ["Nouveautés", "Aventure"], s: "Un village de vikings apprend que le monstre est un voisin." },
-    { id: "r-avengers", t: "Avengers: Doomsday", y: 2026, r: "8.0", d: 165, g: ["Nouveautés", "Action"], f: true, s: "Les héros restants se rassemblent contre une intelligence qui porte le visage de leur pire échec." },
-    { id: "r-mandalorian", t: "The Mandalorian and Grogu", y: 2026, r: "7.6", d: 130, g: ["Nouveautés", "Sci-Fi"], s: "Un chasseur et son enfant traversent une galaxie qui n'a plus de place pour eux." },
-    { id: "r-toy5", t: "Toy Story 5", y: 2026, r: "7.4", d: 100, g: ["Nouveautés", "Animation"], s: "Les jouets affrontent une rivale qui n'a pas besoin d'eux." },
-    { id: "r-shrek5", t: "Shrek 5", y: 2026, r: "7.0", d: 95, g: ["Nouveautés", "Animation"], s: "L'ogre le plus célèbre du marais découvre que ses enfants ont des idées." },
-    { id: "r-dune3", t: "Dune: Part Three", y: 2026, r: "8.4", d: 170, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Le désert tient ses promesses, et l'empire apprend ce qu'elles coûtent." },
-    { id: "r-spiderman", t: "Spider-Man: Brand New Day", y: 2026, r: "7.7", d: 135, g: ["Nouveautés", "Action"], s: "Un héros sans nom recommence à zéro dans une ville qui l'a oublié." },
-    { id: "r-minions3", t: "Minions 3", y: 2026, r: "6.4", d: 90, g: ["Nouveautés", "Animation"], s: "Les petits jaunes trouvent un nouveau patron, et c'est une erreur de plus." },
-    { id: "r-moana", t: "Moana (Live Action)", y: 2026, r: "7.1", d: 120, g: ["Nouveautés", "Aventure"], s: "La mer appelle encore, cette fois avec des visages réels." },
-    { id: "r-odyssey", t: "The Odyssey", y: 2026, r: "8.2", d: 175, g: ["Nouveautés", "Aventure"], f: true, s: "Un roi met vingt ans à rentrer chez lui et une vie à comprendre pourquoi." },
-    { id: "r-streetfighter", t: "Street Fighter", y: 2026, r: "6.5", d: 125, g: ["Nouveautés", "Action"], s: "Un tournoi mondial cache une guerre privée entre deux empires du crime." },
-    { id: "r-motu", t: "Masters of the Universe", y: 2026, r: "6.7", d: 130, g: ["Nouveautés", "Action"], s: "Un prince exilé réclame son trône et son épée." },
-    { id: "r-mk2", t: "Mortal Kombat II", y: 2026, r: "6.6", d: 115, g: ["Nouveautés", "Action"], s: "Le tournoi continue, et cette fois personne ne rentre sans cicatrice." },
-    { id: "r-mario2", t: "The Super Mario Galaxy Movie", y: 2026, r: "7.2", d: 98, g: ["Nouveautés", "Animation"], s: "Deux frères plombiers traversent un système solaire entier de champignons." },
-    { id: "r-hailmary", t: "Project Hail Mary", y: 2026, r: "8.1", d: 140, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Un professeur se réveille seul, très loin, avec la formule qui peut sauver le soleil." },
-    { id: "r-scream7", t: "Scream 7", y: 2026, r: "6.3", d: 115, g: ["Nouveautés", "Horreur"], s: "La petite ville recommence. Le masque aussi." },
-    { id: "r-28years2", t: "28 Years Later: The Bone Temple", y: 2026, r: "7.1", d: 120, g: ["Nouveautés", "Horreur"], s: "Le sanctuaire a ses propres règles, et ses propres prisonniers." },
-    { id: "r-hunger", t: "The Hunger Games: Sunrise on the Reaping", y: 2026, r: "7.5", d: 145, g: ["Nouveautés", "Sci-Fi"], s: "Une récolte plus jeune, et un jeu qui n'oublie personne." },
-    { id: "r-bride", t: "The Bride!", y: 2026, r: "6.8", d: 130, g: ["Nouveautés", "Horreur"], s: "Une créature faite de morceaux choisit ce qu'elle veut être." },
-    { id: "r-mercy", t: "Mercy", y: 2026, r: "6.5", d: 110, g: ["Nouveautés", "Thriller"], s: "Une IA de surveillance doit décider, en quatre-vingt-dix minutes, qui est coupable." },
-    { id: "r-practical", t: "Practical Magic 2", y: 2026, r: "6.9", d: 120, g: ["Nouveautés", "Fantastique"], s: "Les sœurs Owens reviennent avec une malédiction qu'elles croyaient enterrée." },
-    { id: "r-coyote", t: "Coyote vs. Acme", y: 2026, r: "7.0", d: 100, g: ["Nouveautés", "Animation"], s: "Un coyote poursuit enfin son procès, et le studio doit répondre de tout." },
-    { id: "r-iceage", t: "Ice Age 6", y: 2026, r: "6.2", d: 92, g: ["Nouveautés", "Animation"], s: "La bande repart, la banquise casse, le gland reste introuvable." }
+    { id: "r-superman", t: "Superman", y: 2025, i:"tt5950044", r: "7.4", d: 130, g: ["Nouveautés", "Action"], f: true, s: "Un héros revenu trop tôt dans un monde qui doute encore de lui doit choisir entre héritage et avenir." },
+    { id: "r-sinners", t: "Sinners", y: 2025, i:"tt31193180", r: "7.7", d: 137, g: ["Nouveautés", "Horreur"], f: true, s: "Deux frères ouvrent un club dans le Mississippi des années 30 et réveillent bien plus que la musique." },
+    { id: "r-f1", t: "F1", y: 2025, i:"tt16311594", r: "7.6", d: 155, g: ["Nouveautés", "Sport"], f: true, s: "Un pilote vétéran reprend le volant pour ramener une écurie au sommet avant que la piste ne décide pour lui." },
+    { id: "r-weapons", t: "Weapons", y: 2025, i:"tt26581740", r: "7.4", d: 128, g: ["Nouveautés", "Horreur"], s: "Dix-sept enfants disparaissent la même nuit. Une ville entière cherche un coupable logique." },
+    { id: "r-minecraft", t: "A Minecraft Movie", y: 2025, i:"tt3566834", r: "6.1", d: 101, g: ["Nouveautés", "Aventure"], s: "Quatre inconnus traversent un portail et doivent apprendre à construire pour rentrer." },
+    { id: "r-fantastic4", t: "Fantastic Four: First Steps", y: 2025, i:"tt10676052", r: "7.1", d: 124, g: ["Nouveautés", "Action"], s: "La première famille de héros affronte une menace cosmique dans un monde rétro-futuriste." },
+    { id: "r-thunderbolts", t: "Thunderbolts", y: 2025, i:"tt20969586", r: "7.2", d: 126, g: ["Nouveautés", "Action"], s: "Des anti-héros mal assortis sont envoyés sur une mission que personne n'assume." },
+    { id: "r-jurassic", t: "Jurassic World Rebirth", y: 2025, i:"tt31036941", r: "6.2", d: 133, g: ["Nouveautés", "Aventure"], s: "Une expédition clandestine vise les dernières créatures d'un écosystème interdit." },
+    { id: "r-lilo", t: "Lilo & Stitch", y: 2025, i:"tt11655566", r: "6.8", d: 108, g: ["Nouveautés", "Famille"], s: "Une petite fille et un extraterrestre cassé trouvent exactement la famille qu'il leur fallait." },
+    { id: "r-zootopia2", t: "Zootopia 2", y: 2025, i:"tt26443597", r: "7.3", d: 108, g: ["Nouveautés", "Animation"], f: true, s: "Judy et Nick enquêtent sur un nouveau prédateur dans une ville qui n'a pas fini de se diviser." },
+    { id: "r-wicked2", t: "Wicked: For Good", y: 2025, i:"tt19847976", r: "7.5", d: 137, g: ["Nouveautés", "Musical"], s: "Les deux sorcières choisissent leur camp, et Oz ne s'en remettra pas." },
+    { id: "r-tron", t: "Tron: Ares", y: 2025, i:"tt6604188", r: "6.0", d: 119, g: ["Nouveautés", "Sci-Fi"], s: "Un programme franchit la frontière et décide que la grille ne suffit plus." },
+    { id: "r-predator", t: "Predator: Badlands", y: 2025, i:"tt31227572", r: "7.0", d: 107, g: ["Nouveautés", "Sci-Fi"], s: "Un chasseur rejeté par les siens traque sur une planète qui ne pardonne rien." },
+    { id: "r-runningman", t: "The Running Man", y: 2025, i:"tt14107334", r: "6.6", d: 133, g: ["Nouveautés", "Action"], s: "Un homme désespéré devient le gibier d'une émission regardée par la planète entière." },
+    { id: "r-nysm3", t: "Now You See Me 3", y: 2025, i:"tt4712810", r: "6.2", d: 122, g: ["Nouveautés", "Thriller"], s: "Les illusionnistes reviennent pour un braquage dont le public ignore qu'il y participe." },
+    { id: "r-fnaf2", t: "Five Nights at Freddy's 2", y: 2025, i:"tt30274401", r: "5.9", d: 104, g: ["Nouveautés", "Horreur"], s: "La pizzeria rouvre. Les animatroniques aussi." },
+    { id: "r-28years", t: "28 Years Later", y: 2025, i:"tt10548174", r: "7.0", d: 115, g: ["Nouveautés", "Horreur"], s: "Trois décennies après le virus, une île tient encore. Pas pour longtemps." },
+    { id: "r-mission", t: "Mission: Impossible - The Final Reckoning", y: 2025, i:"tt9603208", r: "7.3", d: 169, g: ["Nouveautés", "Action"], s: "La dernière course contre une intelligence qui a déjà gagné la première manche." },
+    { id: "r-avatar3", t: "Avatar: Fire and Ash", y: 2025, i:"tt1757678", r: "7.8", d: 192, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Une nouvelle tribu entre dans la guerre et Pandora change de visage." },
+    { id: "r-dragon", t: "How to Train Your Dragon", y: 2025, i:"tt26743210", r: "6.9", d: 125, g: ["Nouveautés", "Aventure"], s: "Un village de vikings apprend que le monstre est un voisin." },
+    { id: "r-avengers", t: "Avengers: Doomsday", y: 2026, i:"tt21357150", r: "8.0", d: 165, g: ["Nouveautés", "Action"], f: true, s: "Les héros restants se rassemblent contre une intelligence qui porte le visage de leur pire échec." },
+    { id: "r-mandalorian", t: "The Mandalorian and Grogu", y: 2026, i:"tt30825738", r: "7.6", d: 130, g: ["Nouveautés", "Sci-Fi"], s: "Un chasseur et son enfant traversent une galaxie qui n'a plus de place pour eux." },
+    { id: "r-toy5", t: "Toy Story 5", y: 2026, i:"tt29355505", r: "7.4", d: 100, g: ["Nouveautés", "Animation"], s: "Les jouets affrontent une rivale qui n'a pas besoin d'eux." },
+    { id: "r-shrek5", t: "Shrek 5", y: 2026, i:"tt46174054", r: "7.0", d: 95, g: ["Nouveautés", "Animation"], s: "L'ogre le plus célèbre du marais découvre que ses enfants ont des idées." },
+    { id: "r-dune3", t: "Dune: Part Three", y: 2026, i:"tt31378509", r: "8.4", d: 170, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Le désert tient ses promesses, et l'empire apprend ce qu'elles coûtent." },
+    { id: "r-spiderman", t: "Spider-Man: Brand New Day", y: 2026, i:"tt22084616", r: "7.7", d: 135, g: ["Nouveautés", "Action"], s: "Un héros sans nom recommence à zéro dans une ville qui l'a oublié." },
+    { id: "r-minions3", t: "Minions 3", y: 2026, i:"tt32890033", r: "6.4", d: 90, g: ["Nouveautés", "Animation"], s: "Les petits jaunes trouvent un nouveau patron, et c'est une erreur de plus." },
+    { id: "r-moana", t: "Moana (Live Action)", y: 2026, i:"tt27419466", r: "7.1", d: 120, g: ["Nouveautés", "Aventure"], s: "La mer appelle encore, cette fois avec des visages réels." },
+    { id: "r-odyssey", t: "The Odyssey", y: 2026, i:"tt33764258", r: "8.2", d: 175, g: ["Nouveautés", "Aventure"], f: true, s: "Un roi met vingt ans à rentrer chez lui et une vie à comprendre pourquoi." },
+    { id: "r-streetfighter", t: "Street Fighter", y: 2026, i:"tt27419420", r: "6.5", d: 125, g: ["Nouveautés", "Action"], s: "Un tournoi mondial cache une guerre privée entre deux empires du crime." },
+    { id: "r-motu", t: "Masters of the Universe", y: 2026, i:"tt0427340", r: "6.7", d: 130, g: ["Nouveautés", "Action"], s: "Un prince exilé réclame son trône et son épée." },
+    { id: "r-mk2", t: "Mortal Kombat II", y: 2026, i:"tt17490712", r: "6.6", d: 115, g: ["Nouveautés", "Action"], s: "Le tournoi continue, et cette fois personne ne rentre sans cicatrice." },
+    { id: "r-mario2", t: "The Super Mario Galaxy Movie", y: 2026, i:"tt28650488", r: "7.2", d: 98, g: ["Nouveautés", "Animation"], s: "Deux frères plombiers traversent un système solaire entier de champignons." },
+    { id: "r-hailmary", t: "Project Hail Mary", y: 2026, i:"tt12042730", r: "8.1", d: 140, g: ["Nouveautés", "Sci-Fi"], f: true, s: "Un professeur se réveille seul, très loin, avec la formule qui peut sauver le soleil." },
+    { id: "r-scream7", t: "Scream 7", y: 2026, i:"tt27047903", r: "6.3", d: 115, g: ["Nouveautés", "Horreur"], s: "La petite ville recommence. Le masque aussi." },
+    { id: "r-28years2", t: "28 Years Later: The Bone Temple", y: 2026, i:"tt32141377", r: "7.1", d: 120, g: ["Nouveautés", "Horreur"], s: "Le sanctuaire a ses propres règles, et ses propres prisonniers." },
+    { id: "r-hunger", t: "The Hunger Games: Sunrise on the Reaping", y: 2026, i:"tt32558705", r: "7.5", d: 145, g: ["Nouveautés", "Sci-Fi"], s: "Une récolte plus jeune, et un jeu qui n'oublie personne." },
+    { id: "r-bride", t: "The Bride!", y: 2026, i:"tt30851137", r: "6.8", d: 130, g: ["Nouveautés", "Horreur"], s: "Une créature faite de morceaux choisit ce qu'elle veut être." },
+    { id: "r-mercy", t: "Mercy", y: 2026, i:"tt31050594", r: "6.5", d: 110, g: ["Nouveautés", "Thriller"], s: "Une IA de surveillance doit décider, en quatre-vingt-dix minutes, qui est coupable." },
+    { id: "r-practical", t: "Practical Magic 2", y: 2026, i:"tt32588798", r: "6.9", d: 120, g: ["Nouveautés", "Fantastique"], s: "Les sœurs Owens reviennent avec une malédiction qu'elles croyaient enterrée." },
+    { id: "r-coyote", t: "Coyote vs. Acme", y: 2026, i:"tt1756855", r: "7.0", d: 100, g: ["Nouveautés", "Animation"], s: "Un coyote poursuit enfin son procès, et le studio doit répondre de tout." },
+    { id: "r-iceage", t: "Ice Age 6", y: 2026, i:"tt34512981", r: "6.2", d: 92, g: ["Nouveautés", "Animation"], s: "La bande repart, la banquise casse, le gland reste introuvable." }
   ];
 
   var MODEL = RECENT.map(function (m, i) {
     var hue = (i * 37 + 205) % 360;
     return {
-      id: m.id, title: m.t, year: m.y, rating: m.r, mins: m.d,
-      runtime: Math.floor(m.d / 60) + "h " + (m.d % 60 < 10 ? "0" : "") + (m.d % 60),
+      id: m.id, title: m.t, year: m.y, rating: m.r, mins: m.d, imdb: m.i,
+      runtime: Math.floor(m.d / 60) + "h " + (m.d % 60 < 10 ? "0" : "") + (m.d % 60) + "m",
       quality: m.y === 2026 ? "WEB 4K" : "WEB 1080p",
       mode: "embed", genres: m.g, featured: Boolean(m.f), synopsis: m.s,
       poster: svgPoster(m.t, m.y, hue, 400, 600),
@@ -109,13 +109,16 @@
   /* ------------------------------------------------------------- lecteur -- */
 
   var PROVIDERS = [
-    { id: "vidsrc", name: "VidSrc", url: function (imdb) { return "https://vidsrc.xyz/embed/movie?imdb=" + imdb; } },
-    { id: "vidsrc-to", name: "VidSrc.to", url: function (imdb) { return "https://vidsrc.to/embed/movie/" + imdb; } },
-    { id: "2embed", name: "2Embed", url: function (imdb) { return "https://www.2embed.cc/embed/" + imdb; } },
-    { id: "autoembed", name: "AutoEmbed", url: function (imdb) { return "https://player.autoembed.cc/embed/movie/" + imdb; } }
+    { id: "vidlink", name: "VidLink", url: function (i) { return "https://vidlink.pro/movie/" + i; } },
+    { id: "vidsrcme", name: "VidSrc.me", url: function (i) { return "https://vidsrc.me/embed/movie?imdb=" + i; } },
+    { id: "multiembed", name: "MultiEmbed", url: function (i) { return "https://multiembed.mov/?video_id=" + i + "&tmdb=0"; } },
+    { id: "2embed", name: "2Embed", url: function (i) { return "https://www.2embed.cc/embed/" + i; } },
+    { id: "embedsu", name: "Embed.su", url: function (i) { return "https://embed.su/embed/movie/" + i; } },
+    { id: "vidsrcto", name: "VidSrc.to", url: function (i) { return "https://vidsrc.to/embed/movie/" + i; } }
   ];
 
-  var provider = localStorage.getItem("kp_provider_v1") || "vidsrc";
+  var provider = localStorage.getItem("kp_provider_v1") || "vidlink";
+  if (!PROVIDERS.some(function (p) { return p.id === provider; })) provider = PROVIDERS[0].id;
   var overlay = null, currentMovie = null, imdbCache = {};
 
   function relayBase() {
@@ -149,6 +152,9 @@
       '<a id="kpEmbedDdg" target="_blank" rel="noopener" class="text-sapphire-ice hover:underline">DuckDuckGo ↗</a>' +
       '<a id="kpEmbedBrave" target="_blank" rel="noopener" class="text-sapphire-ice hover:underline">Brave ↗</a>' +
       '<a id="kpEmbedGoogle" target="_blank" rel="noopener" class="text-sapphire-ice hover:underline">Google ↗</a>' +
+      '<button id="kpEmbedNext" class="px-2.5 py-1 rounded-lg btn-glass text-white">source suivante</button>' +
+      '<input id="kpEmbedManual" placeholder="tt0000000" class="w-28 px-2 py-1 rounded-lg bg-obsidian/80 border border-white/10 text-white" />' +
+      '<button id="kpEmbedManualGo" class="px-2.5 py-1 rounded-lg btn-glass text-sapphire-ice">charger</button>' +
       '<span class="ml-auto">Bascule de source si le fournisseur est down.</span></div>';
     document.body.appendChild(overlay);
 
@@ -172,10 +178,33 @@
       overlay.querySelector("#kpEmbedProxy").classList.toggle("nav-pill-active", useUv);
       if (currentMovie) load(currentMovie);
     });
+
+    overlay.querySelector("#kpEmbedNext").addEventListener("click", function () {
+      var idx = PROVIDERS.findIndex(function (x) { return x.id === provider; });
+      provider = PROVIDERS[(idx + 1) % PROVIDERS.length].id;
+      localStorage.setItem("kp_provider_v1", provider);
+      sel.value = provider;
+      if (currentMovie) load(currentMovie);
+    });
+
+    overlay.querySelector("#kpEmbedManualGo").addEventListener("click", function () {
+      var v = (overlay.querySelector("#kpEmbedManual").value || "").trim();
+      if (!/^tt\d{5,}$/.test(v)) {
+        status('<div class="font-mono text-xs text-amber-300">Format attendu : tt1234567</div>');
+        setTimeout(clearStatus, 2200);
+        return;
+      }
+      if (!currentMovie) return;
+      currentMovie.imdb = v;
+      try { localStorage.setItem("kp_imdb_" + currentMovie.id, v); } catch (e) {}
+      load(currentMovie);
+    });
+
     return overlay;
   }
 
   var useUv = false;
+  var embedWatch = null;
 
   function status(html) {
     var s = overlay.querySelector("#kpEmbedStatus");
@@ -242,6 +271,13 @@
 
     overlay.querySelector("#kpEmbedMeta").textContent = p.name + " • " + imdb + (useUv ? " • UV" : "");
     overlay.querySelector("#kpEmbedFrame").src = final;
+    if (embedWatch) clearTimeout(embedWatch);
+    embedWatch = setTimeout(function () {
+      if (!overlay.classList.contains("hidden")) {
+        status('<div class="font-display font-bold text-base text-white">Toujours noir ?</div>' +
+          '<div class="font-mono text-xs text-steel">Ce fournisseur bloque parfois certains titres.<br/>Clique <b class="text-white">source suivante</b> en bas, ou colle l\'ID IMDb exact.</div>');
+      }
+    }, 14000);
 
     var q = encodeURIComponent(m.title + " " + (m.year || "") + " streaming");
     overlay.querySelector("#kpEmbedDdg").href = "https://duckduckgo.com/?q=" + q;
@@ -262,6 +298,7 @@
 
   function closeEmbed() {
     if (!overlay) return;
+    if (embedWatch) { clearTimeout(embedWatch); embedWatch = null; }
     overlay.querySelector("#kpEmbedFrame").src = "about:blank";
     overlay.classList.add("hidden");
     currentMovie = null;
