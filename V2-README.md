@@ -300,3 +300,21 @@ Icones de nav : Wi-Fi et Bypass sont maintenant des SVG inline comme les cinq au
 onglets (meme classe, meme taille, memes couleurs). Les deux boutons s'inserent dans la
 meme rangee que les autres (insertAdjacentElement), donc le dock mobile ne les laisse
 plus flotter au-dessus de la barre de progression.
+## 12. Lecteurs : « please disable sandbox »
+
+VidLink et VidSrc refusent de lire dans une iframe sandboxee et affichent a la place
+« please disable sandbox ». Le sandbox a donc ete retire de l'iframe de lecture.
+
+Ce qui protege a la place :
+
+- **relais /ad** : le garde s'execute dans la page du lecteur, la ou le sandbox agissait.
+  window.open renvoie desormais une fenetre inerte (objet factice) au lieu de 
+ull :
+  le popunder ne s'ouvre pas et les appels popup.close() du lecteur ne cassent plus la
+  lecture. Un garde en phase de capture supprime aussi les ancres 	arget=_blank.
+- **bouton isolation** : remet le sandbox, sans llow-popups, pour qui accepte de
+  perdre la lecture chez certains fournisseurs. Le choix est garde
+  (kp_embed_strict).
+
+Verifie : openCinemaPlayer("r-sinners") → logo Warner Bros. plein cadre, aucune
+mention de sandbox ; bascule isolation → attribut present, puis absent au second clic.

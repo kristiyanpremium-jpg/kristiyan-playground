@@ -208,7 +208,24 @@
   var provider = localStorage.getItem("kp_provider_v1") || "vidlink";
   if (!PROVIDERS.some(function (p) { return p.id === provider; })) provider = PROVIDERS[0].id;
   var adblock = localStorage.getItem("kp_adblock_v1") !== "0";
+  var strictGuard = localStorage.getItem("kp_embed_strict") === "1";
   var overlay = null, currentMovie = null, imdbCache = {};
+
+  var SANDBOX_STRICT =
+    "allow-scripts allow-same-origin allow-forms allow-presentation allow-downloads";
+
+  /* Le sandbox est opt-in : par defaut l'iframe est libre (sinon les lecteurs
+     affichent « please disable sandbox »), et la protection vient du relais. */
+  function applyGuard() {
+    if (!overlay) return;
+    var f = overlay.querySelector("#kpEmbedFrame");
+    if (f) {
+      if (strictGuard) f.setAttribute("sandbox", SANDBOX_STRICT);
+      else f.removeAttribute("sandbox");
+    }
+    var b = overlay.querySelector("#kpEmbedStrict");
+    if (b) b.classList.toggle("nav-pill-active", strictGuard);
+  }
 
   function relayBase() {
     try {
@@ -245,12 +262,17 @@
       '<div class="flex items-center gap-1.5 shrink-0">' +
       '<select id="kpEmbedProvider" class="bg-gunmetal border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"></select>' +
       '<button id="kpEmbedAdblock" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-emerald-300" title="Passe le lecteur par le relais nettoyé : popups, redirections et overlays bloqués">anti-pub</button>' +
+      '<button id="kpEmbedStrict" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-amber-300" title="Isole le lecteur dans un sandbox : aucune popup possible, mais certains fournisseurs refusent de lire dans ces conditions">isolation</button>' +
       '<button id="kpEmbedProxy" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-sapphire-ice" title="Passer par le relais Ultraviolet">UV</button>' +
       '<button id="kpEmbedTab" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-white">↗ Onglet</button>' +
       '<button id="kpEmbedClose" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-rose-200">✕</button>' +
       "</div></div>" +
       '<div class="w-full max-w-6xl mx-auto flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/15 bg-black relative">' +
-      '<iframe id="kpEmbedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-downloads" class="w-full h-full border-0"></iframe>' +
+      /* pas de sandbox ici : plusieurs fournisseurs (vidlink, vidsrc) refusent
+         de lire et affichent « please disable sandbox ». Les popups sont tués
+         autrement : le relais /ad injecte un garde dans la page du lecteur,
+         et le mode isolation (bouton) remet le sandbox pour qui le veut. */
+      '<iframe id="kpEmbedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" class="w-full h-full border-0"></iframe>' +
       '<div id="kpEmbedStatus" class="absolute inset-0 hidden flex-col items-center justify-center gap-3 bg-black/85 text-center px-6"></div>' +
       "</div>" +
       '<div class="w-full max-w-6xl mx-auto mt-2 flex flex-wrap items-center gap-3 font-mono text-[11px] text-steel">' +
@@ -299,6 +321,14 @@
       paintAdblock();
       if (currentMovie) load(currentMovie);
     });
+
+    overlay.querySelector("#kpEmbedStrict").addEventListener("click", function () {
+      strictGuard = !strictGuard;
+      localStorage.setItem("kp_embed_strict", strictGuard ? "1" : "0");
+      applyGuard();
+      if (currentMovie) load(currentMovie);
+    });
+    applyGuard();
 
     overlay.querySelector("#kpEmbedNext").addEventListener("click", function () {
       var idx = PROVIDERS.findIndex(function (x) { return x.id === provider; });
@@ -393,6 +423,7 @@
     }
 
     overlay.querySelector("#kpEmbedMeta").textContent = p.name + " • " + imdb + (useUv ? " • UV" : "");
+    applyGuard();
     overlay.querySelector("#kpEmbedFrame").src = final;
     if (embedWatch) clearTimeout(embedWatch);
     embedWatch = setTimeout(function () {
