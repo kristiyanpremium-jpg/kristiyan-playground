@@ -265,3 +265,20 @@ Deux verrous, la ou le navigateur hote ne peut rien faire seul :
 
 Si le relais ne repond pas, le lecteur retombe en direct mais le sandbox reste :
 une source qui redirigerait l'onglet ne peut plus le faire.
+## 10. Wi-Fi : agent retire
+
+L'agent local a ete retire du hub. Il supposait une machine avec carte Wi-Fi **et**
+Node : impossible depuis un Chromebook scolaire, donc inutile pour l'usage reel.
+
+Ce qui reste, et qui ne demande aucune installation :
+
+- **Portail** : liste des sessions du relais, le portail lui-meme etant servi par
+  GET /portal?ssid=&theme=&sid= (POST /portal/login -> bus, evenement creds)
+- **Chromebook** : QR de partage -> PSK, checksum WPS, hebergement du portail en un clic,
+  fiche crosh
+- **Crack** : commandes de capture copiables (hcxdumptool, hcxpcapngtool, WPS, evil twin)
+  et generateur hashcat qui copie la ligne au lieu de l'envoyer a un agent
+- **5G / Ecole / Wardriving** : inchange
+
+usCmd, la boucle de polling et le selecteur de session ont ete supprimes : plus rien
+n'attend un agent qui n'existe pas.
