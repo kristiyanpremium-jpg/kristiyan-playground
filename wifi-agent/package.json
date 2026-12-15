@@ -1,0 +1,15 @@
+{
+  "name": "wifi-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Radio-side agent for the Kristiyan Wi-Fi hub (netsh / hcxtools / hashcat).",
+  "main": "wifi-agent.js",
+  "scripts": {
+    "start": "node wifi-agent.js",
+    "scan": "node wifi-agent.js --cmd scan"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

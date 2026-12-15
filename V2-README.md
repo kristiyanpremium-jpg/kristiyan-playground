@@ -112,7 +112,43 @@ Verrouiller, ouvrir une URL, vibrer, parler, flouter : oui. Désenrôler un Chro
 passer en mode développeur, changer une MAC, flasher un firmware : non — ça demande un
 accès physique ou une policy d'admin. Aucune page web ne le fait.
 
-## 6. Vérifications faites
+## 6. Wi-Fi & 5G (bouton 📡 / touche 8)
+
+`kp-wifi.js` ajoute un hub radio qui pilote `wifi-agent/wifi-agent.js` par le bus.
+
+| onglet | contenu |
+|---|---|
+| **Scan** | réseaux visibles (SSID, BSSID, bande, canal, signal, auth, chiffrement), bouton « cibler » par AP |
+| **Crack** | capture PMKID / handshake / SAE / WPS / evil twin / EAP scolaire (commandes exactes), queue hashcat (-m 22000 / 2500 / 16800) |
+| **5G** | réalité SUCI vs IMSI, matériel SDR (LimeSDR, BladeRF, USRP), srsRAN + Open5GS, lecture SIM |
+| **École** | eaphammer, asleap, portail captif, ce qui marche et ce qui ne marche pas |
+| **Wardriving** | trace GPS horodatée, export GeoJSON |
+
+`wifi-agent` tourne à côté de la radio, sans dépendance :
+
+```bash
+node wifi-agent.js --relay https://<relais> --key <BUS_KEY> --sid mon-pc
+node wifi-agent.js --relay ... --portal 8080        # portail captif en plus
+```
+
+Commandes : `scan`, `profiles`, `psk`, `capture`, `hash`, `portal`, `stop`.
+
+- **Windows** : `netsh wlan show networks` + `show profile key=clear` — les PSK
+  enregistrés sortent en clair, y compris ceux laissés par un téléphone en partage
+  de connexion.
+- **Linux** : `iw scan`, `NetworkManager`, puis hcxtools/hashcat pour la capture.
+- **Portail captif** : page servie en local, identifiants remontés sur le bus en
+  événement `creds`.
+
+### Limite réelle, une fois
+
+Aucune page web ne pilote une carte Wi-Fi : le navigateur n'expose ni le mode
+monitor, ni les trames 802.11, ni la base des réseaux enregistrés. C'est pour ça
+que le hub est un poste de commande et que l'agent tourne à côté du matériel.
+Le 5G SA chiffre l'IMSI en SUCI ; l'eSIM vit dans l'element sécurité et ne se
+copie pas depuis un OS.
+
+## 7. Vérifications faites
 
 - `deploy/index.html` chargé en HTTP local : `#hub-lab` construit, 6 panneaux de
   payloads, 2 boutons de nav Lab, bouton 🛡️, boutons 🩺 et ⚡ COI présents.
@@ -121,3 +157,8 @@ accès physique ou une policy d'admin. Aucune page web ne le fait.
 - Diagnostic : modal construite, scan lancé.
 - Console : overlay + iframe `admin.html` s'ouvrent.
 - `Games/coi-serviceworker.js` : 14 fichiers patchés, en-tête intact.
+- Wi-Fi : agent réellement lancé contre le relais local, `scan` a remonté le réseau
+  du banc (`KristiyanNetwork`, 5 GHz, canal 36, 83 %, WPA2), `profiles` a sorti deux
+  PSK en clair, le portail captif a capté `eleve.test / MotDePasse123` sur le bus.
+- Page réelle en headless : `#hub-wifi` construit, 2 boutons de nav, 9 cartes de
+  commandes, 0 erreur.
