@@ -112,7 +112,26 @@ Verrouiller, ouvrir une URL, vibrer, parler, flouter : oui. Désenrôler un Chro
 passer en mode développeur, changer une MAC, flasher un firmware : non — ça demande un
 accès physique ou une policy d'admin. Aucune page web ne le fait.
 
-## 6. Wi-Fi & 5G (bouton 📡 / touche 8)
+## 6. Anti-pub intégré
+
+Les lecteurs embarqués vivent sur des domaines tiers : impossible de les nettoyer
+depuis la page hôte. Le relais expose donc un shim côté serveur.
+
+`GET /ad?u=<url du lecteur>` (relais) :
+
+- **liste blanche** d'hôtes (`vidlink.pro`, `vidsrc.me`, `vidsrc.to`, `vidsrc.net`,
+  `multiembed.mov`, `2embed.cc`, `embed.su`) — tout le reste renvoie 403
+- récupération de la page, réécriture, injection d'un garde qui passe **avant** les
+  bundles du lecteur : `window.open` neutralisé pour les hôtes pub, `fetch`/XHR
+  bloqués (204), `script.src` et `iframe.src` filtrés, `appendChild` filtré,
+  overlays `.ad-overlay`/`.popunder` supprimés en continu par MutationObserver
+- `<base>` réinjecté pour que les assets relatifs du lecteur continuent de charger
+- aucun `X-Frame-Options` sur la réponse → la page hôte peut l'afficher
+
+Côté site, le bouton **anti-pub** est actif par défaut dans le lecteur cinéma
+(`kp_adblock_v1`). Un clic repasse en direct chez le fournisseur.
+
+## 7. Wi-Fi & 5G (bouton 📡 / touche 8)
 
 `kp-wifi.js` ajoute un hub radio qui pilote `wifi-agent/wifi-agent.js` par le bus.
 
@@ -120,6 +139,7 @@ accès physique ou une policy d'admin. Aucune page web ne le fait.
 |---|---|
 | **Scan** | réseaux visibles (SSID, BSSID, bande, canal, signal, auth, chiffrement), bouton « cibler » par AP |
 | **Crack** | capture PMKID / handshake / SAE / WPS / evil twin / EAP scolaire (commandes exactes), queue hashcat (-m 22000 / 2500 / 16800) |
+| **Chromebook** | QR de partage → PSK, checksum WPS, PIN courants, portail en 1 clic, fiche crosh |
 | **5G** | réalité SUCI vs IMSI, matériel SDR (LimeSDR, BladeRF, USRP), srsRAN + Open5GS, lecture SIM |
 | **École** | eaphammer, asleap, portail captif, ce qui marche et ce qui ne marche pas |
 | **Wardriving** | trace GPS horodatée, export GeoJSON |
@@ -138,7 +158,18 @@ Commandes : `scan`, `profiles`, `psk`, `capture`, `hash`, `portal`, `stop`.
   de connexion.
 - **Linux** : `iw scan`, `NetworkManager`, puis hcxtools/hashcat pour la capture.
 - **Portail captif** : page servie en local, identifiants remontés sur le bus en
-  événement `creds`.
+  événement `creds`. Trois thèmes (`school`, `google`, `hotel`) et SSID choisi depuis
+  le hub : `portal` reçoit `port|ssid|thème`.
+
+### Onglet Chromebook
+
+- **QR de partage** : capture d'écran du QR affiché par un téléphone → `BarcodeDetector`
+  décode, `WIFI:S:…;P:…;T:…` est parsé, le PSK est copié.
+- **WPS** : checksum officiel (poids 3/1) et liste des PIN par défaut.
+- **Portail en 1 clic** : envoie `portal` à l'agent avec le SSID cloné et le thème.
+- **Fiche crosh** : `network_diag`, `modem_status`, `chrome://network`,
+  `chrome://sys-internals`, mode dev — et la ligne qui compte : ChromeOS n'expose ni
+  monitor mode ni trames 802.11.
 
 ### Limite réelle, une fois
 
@@ -162,3 +193,7 @@ copie pas depuis un OS.
   PSK en clair, le portail captif a capté `eleve.test / MotDePasse123` sur le bus.
 - Page réelle en headless : `#hub-wifi` construit, 2 boutons de nav, 9 cartes de
   commandes, 0 erreur.
+- Anti-pub : `/ad` renvoie 200 avec le garde injecté et sans `X-Frame-Options`, 403 sur
+  un hôte hors liste ; côté site `src=/ad?u=…` par défaut, bascule directe au clic.
+- Chromebook : 6 onglets, QR `WIFI:…` décodé en SSID + PSK, checksum WPS
+  `2334455 → 23344556` vérifié, 0 erreur.

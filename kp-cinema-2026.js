@@ -119,6 +119,7 @@
 
   var provider = localStorage.getItem("kp_provider_v1") || "vidlink";
   if (!PROVIDERS.some(function (p) { return p.id === provider; })) provider = PROVIDERS[0].id;
+  var adblock = localStorage.getItem("kp_adblock_v1") !== "0";
   var overlay = null, currentMovie = null, imdbCache = {};
 
   function relayBase() {
@@ -126,6 +127,22 @@
       if (typeof proxyOriginBase === "function") return String(proxyOriginBase()).replace(/\/+$/, "");
     } catch (e) {}
     return "";
+  }
+
+  var adSupport = null, adSupportBase = "";
+  async function relaySupportsAd() {
+    var base = relayBase();
+    if (!base) return false;
+    if (adSupport !== null && adSupportBase === base) return adSupport;
+    try {
+      var r = await fetch(base + "/health", { cache: "no-store" });
+      var j = await r.json();
+      adSupport = Boolean(j && j.ad);
+    } catch (e) {
+      adSupport = false;
+    }
+    adSupportBase = base;
+    return adSupport;
   }
 
   function buildOverlay() {
@@ -139,6 +156,7 @@
       '<div id="kpEmbedMeta" class="font-mono text-[11px] text-steel">source</div></div>' +
       '<div class="flex items-center gap-1.5 shrink-0">' +
       '<select id="kpEmbedProvider" class="bg-gunmetal border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white"></select>' +
+      '<button id="kpEmbedAdblock" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-emerald-300" title="Passe le lecteur par le relais nettoyé : popups, redirections et overlays bloqués">anti-pub</button>' +
       '<button id="kpEmbedProxy" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-sapphire-ice" title="Passer par le relais Ultraviolet">UV</button>' +
       '<button id="kpEmbedTab" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-white">↗ Onglet</button>' +
       '<button id="kpEmbedClose" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-rose-200">✕</button>' +
@@ -176,6 +194,21 @@
     overlay.querySelector("#kpEmbedProxy").addEventListener("click", function () {
       useUv = !useUv;
       overlay.querySelector("#kpEmbedProxy").classList.toggle("nav-pill-active", useUv);
+      if (currentMovie) load(currentMovie);
+    });
+
+    var abBtn = overlay.querySelector("#kpEmbedAdblock");
+    function paintAdblock() {
+      abBtn.classList.toggle("nav-pill-active", adblock);
+      abBtn.title = adblock
+        ? "Anti-pub actif : passe par le relais nettoyé"
+        : "Anti-pub désactivé : lecture directe chez le fournisseur";
+    }
+    paintAdblock();
+    abBtn.addEventListener("click", function () {
+      adblock = !adblock;
+      localStorage.setItem("kp_adblock_v1", adblock ? "1" : "0");
+      paintAdblock();
       if (currentMovie) load(currentMovie);
     });
 
@@ -267,6 +300,8 @@
       } catch (e) {
         status('<div class="font-mono text-xs text-amber-300">Relais indisponible : ' + esc(e.message) + "</div>");
       }
+    } else if (adblock && relayBase() && await relaySupportsAd()) {
+      final = relayBase() + "/ad?u=" + encodeURIComponent(url);
     }
 
     overlay.querySelector("#kpEmbedMeta").textContent = p.name + " • " + imdb + (useUv ? " • UV" : "");

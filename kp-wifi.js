@@ -157,7 +157,7 @@
       "</div>" +
 
       '<div class="flex flex-wrap gap-2" id="wifiTabs">' +
-        ["scan:📡 Scan", "crack:🔓 Crack", "fiveg:📶 5G", "school:🏫 École", "drive:🗺 Wardriving"].map(function (x, i) {
+        ["scan:📡 Scan", "crack:🔓 Crack", "cb:💻 Chromebook", "fiveg:📶 5G", "school:🏫 École", "drive:🗺 Wardriving"].map(function (x, i) {
           var p = x.split(":");
           return '<button data-wtab="' + p[0] + '" class="wtab btn-glass px-3.5 py-2 rounded-xl text-xs text-white' +
             (i === 0 ? " nav-pill-active" : "") + '">' + p[1] + "</button>";
@@ -206,6 +206,48 @@
         "</div>" +
         '<div class="space-y-3" id="wifiMoves"></div>' +
       "</div>" +
+
+      /* ---- chromebook ---- */
+      '<div data-wpanel="cb" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+
+        '<div class="glass-card rounded-2xl p-5 space-y-3">' +
+          '<div class="font-display font-bold text-white">📷 QR de partage → mot de passe</div>' +
+          '<div class="font-mono text-[10px] text-steel">Le partage de connexion d\'un téléphone affiche un QR. Une capture d\'écran suffit : le PSK est dedans.</div>' +
+          '<input id="cbQrFile" type="file" accept="image/*" class="w-full text-[11px] text-steel file:mr-2 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-white/10 file:text-white file:text-[11px]" />' +
+          '<textarea id="cbQrText" rows="2" placeholder="ou colle la chaîne WIFI:T:WPA;S:...;P:...;;" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-[11px] text-white font-mono"></textarea>' +
+          '<button id="cbQrParse" class="w-full btn-glass py-2 rounded-xl text-xs text-white">Décoder</button>' +
+          '<div id="cbQrOut" class="font-mono text-[11px] text-emerald-300 break-all">—</div>' +
+        "</div>" +
+
+        '<div class="glass-card rounded-2xl p-5 space-y-3">' +
+          '<div class="font-display font-bold text-white">🔢 WPS — PIN et checksum</div>' +
+          '<input id="cbBssid" placeholder="BSSID AA:BB:CC:DD:EE:FF" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white font-mono" />' +
+          '<div class="flex gap-2">' +
+            '<button id="cbWpsCalc" class="flex-1 btn-glass py-2 rounded-xl text-xs text-white">PIN courants</button>' +
+            '<button id="cbWpsSum" class="flex-1 btn-glass py-2 rounded-xl text-xs text-white">Checksum</button>' +
+          "</div>" +
+          '<div id="cbWpsOut" class="font-mono text-[11px] text-emerald-300 break-all">—</div>' +
+          '<div class="font-mono text-[10px] text-steel">Checksum = spec WPS (poids 3/1). PIN D-Link = dérivé du BSSID, présent sur les puces Realtek anciennes.</div>' +
+        "</div>" +
+
+        '<div class="glass-card rounded-2xl p-5 space-y-3">' +
+          '<div class="font-display font-bold text-white">🎣 Portail prêt en 1 clic</div>' +
+          '<input id="cbPortalSsid" value="SCHOOL-WIFI" placeholder="SSID à cloner" class="w-full px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white font-mono" />' +
+          '<div class="grid grid-cols-2 gap-2">' +
+            '<input id="cbPortalPort" value="80" class="px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white font-mono" />' +
+            '<select id="cbPortalTheme" class="px-3 py-2 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white font-mono">' +
+              '<option value="school">Portail scolaire</option><option value="google">Google Workspace</option><option value="hotel">Hôtel / WiFi invité</option>' +
+            "</select></div>" +
+          '<button id="cbPortalGo" class="w-full btn-primary py-2 rounded-xl text-xs font-semibold text-white">Déployer sur l\'agent</button>' +
+          '<div class="font-mono text-[10px] text-steel">L\'agent doit tourner sur un appareil hors Chromebook (PC, téléphone en hotspot, Raspberry Pi).</div>' +
+        "</div>" +
+
+        '<div class="glass-card rounded-2xl p-5 space-y-3">' +
+          '<div class="font-display font-bold text-white">💻 ChromeOS — ce qui existe vraiment</div>' +
+          '<div id="cbCrosh" class="space-y-1 font-mono text-[11px] text-slate-300"></div>' +
+          '<button id="cbCroshCopy" class="w-full btn-glass py-2 rounded-xl text-xs text-white">Copier la fiche</button>' +
+          '<div class="font-mono text-[10px] text-steel">crosh ne scanne pas le Wi-Fi : ChromeOS n\'expose ni monitor mode ni trames brutes. Ce qui marche depuis un Chromebook, c\'est le portail, le QR et le social.</div>' +
+        "</div></div>" +
 
       /* ---- 5g ---- */
       '<div data-wpanel="fiveg" class="hidden space-y-4">' +
@@ -494,8 +536,133 @@
       } catch (err) { toast(err.message, "error"); }
     });
 
-    /* wardriving */
-    $("wifiDriveStart").addEventListener("click", function () {
+    /* ------------------------------------------------ chromebook helpers -- */
+
+    var CROSH = [
+      "Ctrl + Alt + T                     → crosh",
+      "network_diag --wifi                → diagnostic radio + canaux",
+      "network_diag --wifi --hidden       → inclut les SSID cachés passifs",
+      "modem_status                       → état modem LTE (Chromebook cellulaire)",
+      "set_apn / modem_set_carrier        → APN et opérateur, utile en 5G",
+      "ping -c 4 8.8.8.8                  → sortie réseau",
+      "timesync-status                    → dérive d'horloge (casse EAP sinon)",
+      "chrome://network                   → liste des réseaux connus, export JSON",
+      "chrome://sys-internals             → radio, signal, canal en direct",
+      "Mode dev : Échap + Refresh + Power, puis Ctrl + D",
+      "MAC : randomisée par réseau depuis M96, pas de réglage global",
+      "Pas de monitor mode, pas de trames 802.11 : impossible depuis ChromeOS"
+    ];
+
+    function wpsChecksum(prefix7) {
+      var d = String(prefix7).replace(/\D/g, "").padStart(7, "0").slice(0, 7).split("").map(Number);
+      var sum = 0;
+      for (var i = 0; i < 7; i++) sum += d[i] * (i % 2 === 0 ? 3 : 1);
+      return (10 - (sum % 10)) % 10;
+    }
+
+    function paintCrosh() {
+      var el = $("cbCrosh");
+      if (!el) return;
+      el.innerHTML = CROSH.map(function (l) { return '<div class="whitespace-pre-wrap">' + esc(l) + "</div>"; }).join("");
+    }
+
+    function parseWifiQr(text) {
+      var s = String(text || "").trim();
+      if (!/^WIFI:/i.test(s)) return null;
+      var out = { ssid: "", pass: "", type: "", hidden: false };
+      s.replace(/^WIFI:/i, "").split(/(?<!\\);/).forEach(function (part) {
+        var m = part.match(/^([A-Z]):(.*)$/);
+        if (!m) return;
+        var v = m[2].replace(/\\([;,:\\])/g, "$1");
+        if (m[1] === "S") out.ssid = v;
+        else if (m[1] === "P") out.pass = v;
+        else if (m[1] === "T") out.type = v;
+        else if (m[1] === "H" && v === "true") out.hidden = true;
+      });
+      return out;
+    }
+
+    var qrFile = $("cbQrFile");
+    if (qrFile) {
+      qrFile.addEventListener("change", async function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        var out = $("cbQrOut");
+        out.textContent = "analyse…";
+        try {
+          if (!("BarcodeDetector" in window)) throw new Error("BarcodeDetector indisponible dans ce navigateur");
+          var bmp = await createImageBitmap(f);
+          var det = new BarcodeDetector({ formats: ["qr_code"] });
+          var codes = await det.detect(bmp);
+          if (!codes.length) throw new Error("aucun QR lisible dans l'image");
+          var parsed = parseWifiQr(codes[0].rawValue);
+          if (!parsed) {
+            out.textContent = "QR trouvé mais pas un partage Wi-Fi : " + codes[0].rawValue.slice(0, 120);
+            return;
+          }
+          out.innerHTML = "SSID: <b class='text-white'>" + esc(parsed.ssid) + "</b><br/>PSK: <b class='text-white'>" +
+            esc(parsed.pass || "(réseau ouvert)") + "</b><br/><span class='text-steel'>" + esc(parsed.type || "WPA") +
+            (parsed.hidden ? " · SSID caché" : "") + "</span>";
+          copy(parsed.pass);
+        } catch (err) {
+          out.textContent = "échec : " + err.message;
+        }
+      });
+    }
+
+    var qrParseBtn = $("cbQrParse");
+    if (qrParseBtn) {
+      qrParseBtn.addEventListener("click", function () {
+        var out = $("cbQrOut");
+        var parsed = parseWifiQr($("cbQrText").value);
+        if (!parsed) { out.textContent = "chaîne WIFI: non reconnue"; return; }
+        out.innerHTML = "SSID: <b class='text-white'>" + esc(parsed.ssid) + "</b><br/>PSK: <b class='text-white'>" +
+          esc(parsed.pass || "(ouvert)") + "</b>";
+        copy(parsed.pass);
+      });
+    }
+
+    var wpsCalc = $("cbWpsCalc");
+    if (wpsCalc) {
+      wpsCalc.addEventListener("click", function () {
+        var common = ["12345670", "00000000", "11111111", "12345678", "22222222", "33333333", "44444444"];
+        $("cbWpsOut").innerHTML = common.map(function (p) { return p; }).join("  ·  ") +
+          "<br/><span class='text-steel'>essaie ces PIN avant toute capture</span>";
+      });
+    }
+
+    var wpsSum = $("cbWpsSum");
+    if (wpsSum) {
+      wpsSum.addEventListener("click", function () {
+        var raw = ($("cbBssid").value || "").replace(/[^0-9a-f]/gi, "");
+        if (raw.length < 7) { $("cbWpsOut").textContent = "BSSID ou 7 chiffres requis"; return; }
+        var seven = raw.slice(-7).replace(/[a-f]/gi, function (c) { return (parseInt(c, 16) % 10); });
+        var full = seven + wpsChecksum(seven);
+        $("cbWpsOut").innerHTML = "préfixe " + seven + " → PIN <b class='text-white'>" + full + "</b>";
+        copy(full);
+      });
+    }
+
+    var portalGo = $("cbPortalGo");
+    if (portalGo) {
+      portalGo.addEventListener("click", async function () {
+        var ssid = ($("cbPortalSsid").value || "SCHOOL-WIFI").trim();
+        var port = ($("cbPortalPort").value || "80").trim();
+        var theme = $("cbPortalTheme").value;
+        try {
+          await busCmd("portal", port + "|" + ssid + "|" + theme);
+          logLine("→ portail « " + ssid + " » (" + theme + ") sur :" + port);
+          toast("Portail lancé sur l'agent.", "info");
+        } catch (err) { toast(err.message, "error"); }
+      });
+    }
+
+    paintCrosh();
+
+    var croshCopy = $("cbCroshCopy");
+    if (croshCopy) croshCopy.addEventListener("click", function () { copy(CROSH.join("\n")); });
+
+    /* wardriving */    $("wifiDriveStart").addEventListener("click", function () {
       if (driveWatch) return;
       if (!navigator.geolocation) { toast("Géolocalisation indisponible.", "error"); return; }
       driveWatch = navigator.geolocation.watchPosition(function (p) {
