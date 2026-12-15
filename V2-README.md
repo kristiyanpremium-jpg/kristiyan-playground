@@ -219,3 +219,23 @@ dans la console. Un Chromebook peut donc l'utiliser tel quel.
   un hôte hors liste ; côté site `src=/ad?u=…` par défaut, bascule directe au clic.
 - Chromebook : 6 onglets, QR `WIFI:…` décodé en SSID + PSK, checksum WPS
   `2334455 → 23344556` vérifié, 0 erreur.
+
+## 8. ChromeOS / Politique (bouton ChromeOS, touche 9)
+
+deploy/kp-chromebook.js - section #hub-chromebook, 100 % client.
+
+| onglet | contenu |
+|---|---|
+| **Politique** | coller l'export JSON de chrome://policy -> analyse locale : source, portee, niveau, plus la lecture de chaque politique reconnue et le chemin de contournement |
+| **PC / Chrome** | deprovisionnement du navigateur : script PowerShell (registre HKLM/HKCU, jetons d'enrolement, cache du profil) et script macOS/Linux (profils managed, plists, JSON de politique), plus la liste de verification |
+| **Chromebook** | ce qu'un Chromebook scolaire applique reellement (politique de device signee, re-enrolement force, extension forcelist) vs ce qui reste faisable depuis le navigateur |
+| **Contournement** | relais UV du site, DoH custom, profil jetable sur PC, ce qu'il faut savoir sur les extensions de filtrage |
+| **Fiche** | feuille A4 a copier : etapes, cles registre, chemins, verification |
+
+Fichiers servis : 	ools/unenroll-chrome.ps1 (mode -DryRun) et
+	ools/unenroll-chrome.sh (mode --dry-run).
+
+La limite est ecrite dans le hub, pas contournee : sur un Chromebook scolaire la
+politique est liee au device, donc « desenroller le navigateur seul » n'existe pas.
+Ce qui existe, c'est le contournement par le relais. Sur un PC gere, le
+deprovisionnement complet fonctionne et c'est l'onglet PC.
