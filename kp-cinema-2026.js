@@ -207,7 +207,10 @@
 
   var provider = localStorage.getItem("kp_provider_v1") || "vidlink";
   if (!PROVIDERS.some(function (p) { return p.id === provider; })) provider = PROVIDERS[0].id;
-  var adblock = localStorage.getItem("kp_adblock_v1") !== "0";
+  /* anti-pub = relais /ad, opt-in. Beaucoup de lecteurs (vidlink, vidsrc) sont des
+     applications Next.js qui refusent d'etre servies depuis une autre origine :
+     l'ecran d'erreur remplace la video. Par defaut on lit donc en direct. */
+  var adblock = localStorage.getItem("kp_adblock_v1") === "1";
   var strictGuard = localStorage.getItem("kp_embed_strict") === "1";
   var overlay = null, currentMovie = null, imdbCache = {};
 
@@ -311,8 +314,8 @@
     function paintAdblock() {
       abBtn.classList.toggle("nav-pill-active", adblock);
       abBtn.title = adblock
-        ? "Anti-pub actif : passe par le relais nettoyé"
-        : "Anti-pub désactivé : lecture directe chez le fournisseur";
+        ? "Anti-pub actif : relais /ad (peut casser les lecteurs Next.js comme vidlink)"
+        : "Anti-pub desactive : lecture directe chez le fournisseur";
     }
     paintAdblock();
     abBtn.addEventListener("click", function () {
@@ -429,7 +432,7 @@
     embedWatch = setTimeout(function () {
       if (!overlay.classList.contains("hidden")) {
         status('<div class="font-display font-bold text-base text-white">Toujours noir ?</div>' +
-          '<div class="font-mono text-xs text-steel">Ce fournisseur bloque parfois certains titres.<br/>Clique <b class="text-white">source suivante</b> en bas, ou colle l\'ID IMDb exact.</div>');
+          '<div class="font-mono text-xs text-steel">Ce fournisseur bloque parfois certains titres.<br/>Si anti-pub est actif, coupe-le : /ad casse les lecteurs Next.js.<br/>Sinon : <b class="text-white">source suivante</b> en bas, ou colle l\'ID IMDb exact.</div>');
       }
     }, 14000);
 

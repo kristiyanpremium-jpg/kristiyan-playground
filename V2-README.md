@@ -318,3 +318,9 @@ ull :
 
 Verifie : openCinemaPlayer("r-sinners") → logo Warner Bros. plein cadre, aucune
 mention de sandbox ; bascule isolation → attribut present, puis absent au second clic.
+Note apres verification : VidLink et VidSrc refusent explicitement le sandbox
+(« This content can't be embedded in a sandboxed frame »). Le sandbox a donc ete
+retire et l'anti-pub passe en opt-in, parce que proxifier une application Next.js
+casse son routeur : `/ad` renvoie « Application error ». Verifie cote a cote —
+vidsrc.me avec sandbox : ecran d'erreur ; sans sandbox : lecteur « SINNERS 2025 »
+avec bouton play ; vidlink sans sandbox : la video demarre.
