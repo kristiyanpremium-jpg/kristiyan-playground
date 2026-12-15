@@ -166,7 +166,9 @@ Commandes : `scan`, `profiles`, `psk`, `capture`, `hash`, `portal`, `stop`.
 - **QR de partage** : capture d'écran du QR affiché par un téléphone → `BarcodeDetector`
   décode, `WIFI:S:…;P:…;T:…` est parsé, le PSK est copié.
 - **WPS** : checksum officiel (poids 3/1) et liste des PIN par défaut.
-- **Portail en 1 clic** : envoie `portal` à l'agent avec le SSID cloné et le thème.
+- **Portail en 1 clic** : envoie `portal` à l'agent avec le SSID cloné et le thème,
+  ou l'héberge directement sur le relais (`/portal?ssid=&theme=&sid=`) — aucune
+  installation, marche depuis un Chromebook.
 - **Fiche crosh** : `network_diag`, `modem_status`, `chrome://network`,
   `chrome://sys-internals`, mode dev — et la ligne qui compte : ChromeOS n'expose ni
   monitor mode ni trames 802.11.
@@ -178,6 +180,26 @@ monitor, ni les trames 802.11, ni la base des réseaux enregistrés. C'est pour 
 que le hub est un poste de commande et que l'agent tourne à côté du matériel.
 Le 5G SA chiffre l'IMSI en SUCI ; l'eSIM vit dans l'element sécurité et ne se
 copie pas depuis un OS.
+
+### Activer l'agent sans telecharger
+
+Le relais sert le source lui-meme : `GET /agent` (cache memoire 5 min, amont
+surchargeable par `AGENT_URL`). Aucune page a ouvrir, aucun bouton de telechargement.
+Le hub genere la commande prete a coller (bouton « Activer sans telecharger »),
+relais, cle et sid deja remplis :
+
+```
+powershell -NoProfile -Command "iwr https://<relais>/agent -OutFile $env:TEMP\wifi-agent.js; node $env:TEMP\wifi-agent.js --relay <relais> --sid mon-pc"
+curl -fsSL https://<relais>/agent -o wifi-agent.js && node wifi-agent.js --relay <relais> --sid mon-pc
+```
+
+Utile quand GitHub Pages est bloque par le filtre de l'ecole et que le relais passe.
+Sans terminal : ouvrir `/agent`, Ctrl+A, coller dans un fichier `wifi-agent.js`.
+
+Le portail captif ne demande plus d'agent du tout : `GET /portal?ssid=&theme=&sid=`
+sur le relais rend la page themee (`school`, `google`, `hotel`), `POST /portal/login`
+pousse l'evenement `creds` sur le bus et cree la session `portail <ssid>`, visible
+dans la console. Un Chromebook peut donc l'utiliser tel quel.
 
 ## 7. Vérifications faites
 
