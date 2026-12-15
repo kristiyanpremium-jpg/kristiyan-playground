@@ -162,7 +162,7 @@
       '<button id="kpEmbedClose" class="btn-glass px-3 py-1.5 rounded-lg font-mono text-[11px] text-rose-200">✕</button>' +
       "</div></div>" +
       '<div class="w-full max-w-6xl mx-auto flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/15 bg-black relative">' +
-      '<iframe id="kpEmbedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" class="w-full h-full border-0"></iframe>' +
+      '<iframe id="kpEmbedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-downloads" class="w-full h-full border-0"></iframe>' +
       '<div id="kpEmbedStatus" class="absolute inset-0 hidden flex-col items-center justify-center gap-3 bg-black/85 text-center px-6"></div>' +
       "</div>" +
       '<div class="w-full max-w-6xl mx-auto mt-2 flex flex-wrap items-center gap-3 font-mono text-[11px] text-steel">' +

@@ -239,3 +239,29 @@ La limite est ecrite dans le hub, pas contournee : sur un Chromebook scolaire la
 politique est liee au device, donc « desenroller le navigateur seul » n'existe pas.
 Ce qui existe, c'est le contournement par le relais. Sur un PC gere, le
 deprovisionnement complet fonctionne et c'est l'onglet PC.
+## 8. Bypass (bouton Bypass, touche 9) - remplace Lab et ChromeOS
+
+deploy/kp-bypass.js. Lab et ChromeOS ont ete retires : le hub Bypass est le seul
+outil navigateur, et il fait le travail pour de vrai.
+
+- **omnibox** : adresse, domaine nu ou recherche (bascule DuckDuckGo), Entree pour charger
+- **relais** : proxyUrlFor() du site -> le filtre ne voit que l'origine du relais ;
+  bouton pour repasser en direct et comparer
+- **sandbox** : llow-scripts allow-same-origin allow-forms allow-presentation
+  allow-downloads - pas de llow-top-navigation, pas de llow-popups :
+  la page chargee ne peut pas rediriger l'onglet ni ouvrir de fenetre
+- **24 sites** en un clic, historique local (40 entrees, effacable)
+- **camouflage** : titre et favicon passent en Google Docs, restaures au clic
+- **panique** : Echap deux fois, ou le bouton -> faux document de cours plein ecran
+
+## 9. Cinema : plus de redirection
+
+Deux verrous, la ou le navigateur hote ne peut rien faire seul :
+
+1. l'iframe de lecture porte sandbox sans llow-popups : les popunders du lecteur
+   sont neutralises au niveau de l'iframe, pas par un regex sur du HTML distant
+2. le relais /ad filtre les hotes de pub a la source (window.open, etch, XHR,
+   script.src, ppendChild)
+
+Si le relais ne repond pas, le lecteur retombe en direct mais le sandbox reste :
+une source qui redirigerait l'onglet ne peut plus le faire.
